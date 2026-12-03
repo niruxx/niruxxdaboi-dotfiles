@@ -17,17 +17,17 @@ Use CachyOS's current [instructions for adding repositories to an existing Arch 
 The official automated setup currently uses these commands:
 
 ```bash
-curl -fLO https://mirror.cachyos.org/cachyos-repo.tar.xz
-tar -xvf cachyos-repo.tar.xz
-cd cachyos-repo
-less cachyos-repo.sh
-sudo ./cachyos-repo.sh
+curl -fLO https://mirror.cachyos.org/cachyos-repo.tar.xz # Download CachyOS's repository setup archive.
+tar -xvf cachyos-repo.tar.xz # Extract the setup script and related files.
+cd cachyos-repo # Enter the extracted setup directory.
+less cachyos-repo.sh # Review the repository setup script before running it.
+sudo ./cachyos-repo.sh # Configure the repositories and install their keyring/mirror lists.
 ```
 
 Follow any prompts, then update the full system:
 
 ```bash
-sudo pacman -Syu
+sudo pacman -Syu # Perform a complete system upgrade with the configured repositories.
 ```
 
 Reboot if the update replaces core packages or the kernel. Do not mix partial upgrades with the CachyOS repositories.
@@ -41,7 +41,7 @@ The current base package set in CachyOS's guide is:
 ```bash
 sudo pacman -S sbctl sbsigntools tpm2-tools efibootmgr \
   cachyos-eac-signing-key cachyos-settings linux-cachyos-eac \
-  systemd-boot-cachyos-signed
+  systemd-boot-cachyos-signed # Install Secure Boot tools, EAC signing files, kernel, and signed boot manager.
 ```
 
 Add the kernel module package that matches your hardware, as specified by the official guide:
@@ -64,7 +64,7 @@ Enable Secure Boot in firmware only after completing the CachyOS guide's key enr
 Run the CachyOS verifier from the EAC boot:
 
 ```bash
-sudo eac-status
+sudo eac-status # Check firmware, kernel, signatures, and EAC command-line requirements.
 ```
 
 Resolve every failed check. The current guide expects all checks to pass, including Secure Boot, TPM, the trusted CachyOS EAC certificate, IOMMU, kernel lockdown, module signature enforcement, disabled kexec, and the required kernel command line. If the `eac-status` command is unavailable, follow the current CachyOS guide's verification steps and install any package it specifies.
@@ -76,15 +76,15 @@ The Flathub package is a community-provided, proprietary, **unverified** Epic Ga
 Install Flatpak and add Flathub if it is not already configured:
 
 ```bash
-sudo pacman -S flatpak
-flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+sudo pacman -S flatpak # Install Flatpak support.
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo # Add Flathub if it is not already configured.
 ```
 
 Log out and back into the desktop if required, then install and launch the Flathub package:
 
 ```bash
-flatpak install flathub com.epicgames.launcher
-flatpak run com.epicgames.launcher
+flatpak install flathub com.epicgames.launcher # Install Epic Games Launcher from Flathub.
+flatpak run com.epicgames.launcher # Launch Epic Games Launcher.
 ```
 
 Sign into your Epic account in the launcher, find Fortnite in your library, and install it. Allow enough free disk space for the game and its Proton data. When the game offers to install its EAC system service, accept. If Fortnite will not launch from this Flatpak, compare its behavior with the official Epic launcher build and the current Epic and CachyOS troubleshooting instructions; do not bypass EAC checks.
