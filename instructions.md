@@ -33,25 +33,74 @@ These commands create the target layout from the live ISO. Substitute the disk, 
 
 ### 1. Prepare the live environment
 
+**Confirm the live ISO was booted in UEFI mode:**
+
 ```bash
-ls /sys/firmware/efi/efivars >/dev/null && echo 'UEFI mode confirmed' # Check that the live ISO was booted in UEFI mode.
-timedatectl set-ntp true # Enable network time synchronization.
-ping -c1 archlinux.org # Check internet and DNS connectivity.
+ls /sys/firmware/efi/efivars >/dev/null && echo 'UEFI mode confirmed'
+```
+
+**Enable network time synchronization:**
+
+```bash
+timedatectl set-ntp true
+```
+
+**Check internet and DNS connectivity:**
+
+```bash
+ping -c1 archlinux.org
 ```
 
 For Wi-Fi, use `iwctl` to open its interactive wireless prompt, then run `station <device> connect <SSID>` there to join a network.
 
 ### 2. Partition the disk
 
+**Compare attached drives by name, size, filesystem, mount point, model, and serial number:**
+
 ```bash
-lsblk -o NAME,PATH,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL,SERIAL # Compare drives by size, model, serial, and current use.
-lsblk -f # Check filesystems, labels, and UUIDs to avoid choosing a data or system drive.
-sgdisk --print /dev/nvme1n1 # Inspect the target's current partition table before erasing it.
-sgdisk --zap-all /dev/nvme1n1 # Erase partition-table metadata on the selected whole drive.
-sgdisk -n1:0:+1GiB -t1:ef00 -c1:ESP /dev/nvme1n1 # Create GPT partition 1: a 1 GiB EFI System Partition.
-sgdisk -n2:0:0 -t2:8309 -c2:cryptlvm /dev/nvme1n1 # Create GPT partition 2: use remaining space for the LUKS container.
-sgdisk --print /dev/nvme1n1 # Verify the new GPT partition sizes, types, and labels.
-lsblk -o NAME,PATH,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL,SERIAL /dev/nvme1n1 # Confirm the new partitions belong to the intended drive.
+lsblk -o NAME,PATH,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL,SERIAL
+```
+
+**Check existing filesystem labels and UUIDs before choosing a target:**
+
+```bash
+lsblk -f
+```
+
+**Inspect the selected drive's current partition table before making changes:**
+
+```bash
+sgdisk --print /dev/nvme1n1
+```
+
+**Erase partition-table metadata on the selected whole drive. This destroys its existing partition layout:**
+
+```bash
+sgdisk --zap-all /dev/nvme1n1
+```
+
+**Create GPT partition 1, a 1 GiB EFI System Partition:**
+
+```bash
+sgdisk -n1:0:+1GiB -t1:ef00 -c1:ESP /dev/nvme1n1
+```
+
+**Create GPT partition 2 in the remaining space for the LUKS container:**
+
+```bash
+sgdisk -n2:0:0 -t2:8309 -c2:cryptlvm /dev/nvme1n1
+```
+
+**Verify the new partition sizes, types, and labels:**
+
+```bash
+sgdisk --print /dev/nvme1n1
+```
+
+**Confirm the new partitions belong to the intended drive:**
+
+```bash
+lsblk -o NAME,PATH,SIZE,TYPE,FSTYPE,MOUNTPOINTS,MODEL,SERIAL /dev/nvme1n1
 ```
 
 `/dev/nvme1n1` is an example device name, not a recommendation to choose the second NVMe drive. The number can change with detection order or hardware changes. Use the `MODEL`, `SERIAL`, and `SIZE` columns above to identify the actual target, and check its mount points and existing data before proceeding. If there are several similar drives, compare their serial numbers with the drive labels or firmware information. Never infer the target solely from `nvme0` or `nvme1`.
@@ -62,17 +111,58 @@ For NVMe, partition names add `p` before the partition number: the whole drive `
 
 ### 3. Create LUKS, LVM, and filesystems
 
-```bash
-cryptsetup luksFormat /dev/nvme1n1p2 # Encrypt the second partition and set its passphrase.
-cryptsetup open /dev/nvme1n1p2 cryptlvm # Unlock it as /dev/mapper/cryptlvm.
-pvcreate /dev/mapper/cryptlvm # Initialize the unlocked device as an LVM physical volume.
-vgcreate archlinux-vg /dev/mapper/cryptlvm # Create the LVM volume group.
-lvcreate -l 100%FREE -n root archlinux-vg # Allocate all free space to the root logical volume.
+**Encrypt partition 2 and set its LUKS passphrase:**
 
-mkfs.fat -F32 /dev/nvme1n1p1 # Format the EFI partition as FAT32.
-mkfs.ext4 /dev/archlinux-vg/root # Format the root logical volume as ext4.
-mount /dev/archlinux-vg/root /mnt # Mount the new root filesystem for installation.
-mount --mkdir /dev/nvme1n1p1 /mnt/boot # Create /mnt/boot and mount the EFI partition there.
+```bash
+cryptsetup luksFormat /dev/nvme1n1p2
+```
+
+**Unlock the encrypted partition as `/dev/mapper/cryptlvm`:**
+
+```bash
+cryptsetup open /dev/nvme1n1p2 cryptlvm
+```
+
+**Initialize the unlocked device as an LVM physical volume:**
+
+```bash
+pvcreate /dev/mapper/cryptlvm
+```
+
+**Create the LVM volume group:**
+
+```bash
+vgcreate archlinux-vg /dev/mapper/cryptlvm
+```
+
+**Allocate all free space to the root logical volume:**
+
+```bash
+lvcreate -l 100%FREE -n root archlinux-vg
+```
+
+**Format the EFI partition as FAT32:**
+
+```bash
+mkfs.fat -F32 /dev/nvme1n1p1
+```
+
+**Format the root logical volume as ext4:**
+
+```bash
+mkfs.ext4 /dev/archlinux-vg/root
+```
+
+**Mount the root filesystem for installation:**
+
+```bash
+mount /dev/archlinux-vg/root /mnt
+```
+
+**Create `/mnt/boot` and mount the EFI partition there:**
+
+```bash
+mount --mkdir /dev/nvme1n1p1 /mnt/boot
 ```
 
 ### 4. Install the base system
@@ -94,30 +184,79 @@ AMD's `amdgpu` and `radeon` kernel drivers are included with Linux; they are sel
 
 For 32-bit games and applications, enable `[multilib]` in `/etc/pacman.conf` after installation and install `lib32-mesa` plus the matching `lib32-vulkan-radeon`, `lib32-vulkan-intel`, or `lib32-nvidia-utils` package. NVIDIA support varies by GPU generation: check the current Arch NVIDIA page and select its appropriate driver package. If using a kernel other than `linux`, choose the matching driver variant (often a DKMS package) and install kernel headers. Packages such as `nvidia` or `nvidia-open` build for Arch's current `linux` kernel; prefer the open module for supported recent GPUs. For older supported cards, use the proprietary driver package appropriate to that generation.
 
+**Install Arch, the selected hardware packages, and system tools:**
+
 ```bash
 pacstrap -K /mnt base linux linux-firmware <microcode> <gpu-packages> \
   lvm2 cryptsetup sudo vim networkmanager refind efibootmgr \
-  sbctl tpm2-tools git # Install Arch, selected hardware packages, and system tools.
-genfstab -U /mnt >> /mnt/etc/fstab # Add the mounted filesystems to the new system's fstab.
-arch-chroot /mnt # Enter the installed system to configure it.
+  sbctl tpm2-tools git
+```
+
+**Generate the filesystem table for the installed system:**
+
+```bash
+genfstab -U /mnt >> /mnt/etc/fstab
+```
+
+**Enter the installed system to configure it:**
+
+```bash
+arch-chroot /mnt
 ```
 
 ### 5. Configure the system
 
 Run inside the chroot; replace placeholders with your values.
 
+Set the timezone:
+
 ```bash
-ln -sf /usr/share/zoneinfo/<Region>/<City> /etc/localtime # Set the system timezone.
-hwclock --systohc # Set the hardware clock from system time.
-sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen # Enable the English UTF-8 locale.
-locale-gen # Generate the enabled locales.
-echo 'LANG=en_US.UTF-8' > /etc/locale.conf # Set the default system language.
-echo '<hostname>' > /etc/hostname # Set the computer's hostname.
-passwd # Set the root account password.
-useradd -m -G wheel <user> # Create a user with a home directory and wheel-group access.
-passwd <user> # Set the new user's password.
-EDITOR=vim visudo # Safely edit sudoers and uncomment the %wheel rule.
-systemctl enable NetworkManager # Start network management automatically at boot.
+ln -sf /usr/share/zoneinfo/<Region>/<City> /etc/localtime
+```
+
+Set the hardware clock from system time:
+
+```bash
+hwclock --systohc
+```
+
+Enable the English UTF-8 locale, then generate it:
+
+```bash
+sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
+locale-gen
+```
+
+Set the default system language and hostname:
+
+```bash
+echo 'LANG=en_US.UTF-8' > /etc/locale.conf
+echo '<hostname>' > /etc/hostname
+```
+
+Set the root password:
+
+```bash
+passwd
+```
+
+Create a user with a home directory and `wheel` group membership, then set its password:
+
+```bash
+useradd -m -G wheel <user>
+passwd <user>
+```
+
+Safely edit the sudoers file and uncomment the `%wheel` rule:
+
+```bash
+EDITOR=vim visudo
+```
+
+Enable NetworkManager at boot:
+
+```bash
+systemctl enable NetworkManager
 ```
 
 ### 6. Configure initramfs for LUKS and LVM
@@ -130,36 +269,56 @@ HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont bl
 
 Then rebuild initramfs:
 
+Rebuild all initramfs images with the configured encryption and LVM hooks:
+
 ```bash
-mkinitcpio -P # Rebuild all initramfs images with the configured encryption and LVM hooks.
+mkinitcpio -P
 ```
 
 This uses the `encrypt` and `cryptdevice=` style. If you choose systemd-based initramfs hooks instead, use `sd-encrypt` and its matching `rd.luks.name=` option; do not mix the two styles.
 
 ### 7. Install and configure rEFInd
 
+Install rEFInd to the EFI System Partition and register its boot entry:
+
 ```bash
-refind-install # Install rEFInd to the EFI System Partition and register its boot entry.
+refind-install
 ```
 
 `refind-install` may copy kernel options from the live ISO, which are not suitable for the installed system. Write the installed system's LUKS and root options explicitly:
 
+Read the UUID of the encrypted partition and write the kernel options rEFInd needs to unlock and mount root:
+
 ```bash
-LUKS_UUID="$(blkid -s UUID -o value /dev/nvme1n1p2)" # Read the UUID of the encrypted partition.
-cat > /boot/refind_linux.conf <<EOF # Write the kernel options rEFInd needs to unlock and mount root.
+LUKS_UUID="$(blkid -s UUID -o value /dev/nvme1n1p2)"
+cat > /boot/refind_linux.conf <<EOF
 "Boot Arch" "cryptdevice=UUID=${LUKS_UUID}:cryptlvm root=/dev/mapper/archlinux--vg-root rw"
 EOF
-cat /boot/refind_linux.conf # Display the file so you can confirm the saved options.
+cat /boot/refind_linux.conf
 ```
+
+The final command displays the file so you can confirm the saved options.
 
 Confirm the UUID is for the LUKS partition and the root path matches the VG. The doubled hyphen in `/dev/mapper/archlinux--vg-root` represents the VG name's hyphen.
 
 ### 8. Finish
 
+Leave the installed-system chroot:
+
 ```bash
-exit # Leave the installed-system chroot.
-umount -R /mnt # Unmount the installed system's filesystems.
-reboot # Restart and boot the new Arch installation.
+exit
+```
+
+Unmount the installed system's filesystems:
+
+```bash
+umount -R /mnt
+```
+
+Restart and boot the new Arch installation:
+
+```bash
+reboot
 ```
 
 Continue with [First boot and check rEFInd](#first-boot-and-check-refind), then install a desktop environment and configure its services.
@@ -170,9 +329,16 @@ Boot Arch through rEFInd. Confirm it asks for the LUKS passphrase and reaches th
 
 Confirm root and VG after login:
 
+Show which filesystem is mounted as root:
+
 ```bash
-findmnt / # Show which filesystem is mounted as root.
-sudo vgs # Confirm the expected LVM volume group is active.
+findmnt /
+```
+
+Confirm the expected LVM volume group is active:
+
+```bash
+sudo vgs
 ```
 
 ## Install a desktop environment and enable services
@@ -183,9 +349,16 @@ Run these steps after the first successful boot. Pick a desktop environment and 
 
 Install `xdg-user-dirs`, then run its update command as your regular user (not with `sudo`) after logging into the desktop. It creates standard folders such as `~/Documents`, `~/Downloads`, `~/Music`, `~/Pictures`, and `~/Videos`:
 
+Install the tool that manages standard user folders:
+
 ```bash
-sudo pacman -S xdg-user-dirs # Install the tool that manages standard user folders.
-xdg-user-dirs-update # Create or update the folders for the current user.
+sudo pacman -S xdg-user-dirs
+```
+
+Create or update the folders for the current user:
+
+```bash
+xdg-user-dirs-update
 ```
 
 To use localized folder names, set `LANG` in your locale configuration before running `xdg-user-dirs-update`. The command records the folder paths in `~/.config/user-dirs.dirs`; edit that file if you want different names or locations.
@@ -196,28 +369,46 @@ Choose one desktop environment, or install only a window manager if you prefer a
 
 | Desktop | Example install command | Display manager options |
 |---|---|---|
-| KDE Plasma | `sudo pacman -S plasma kde-applications # Install Plasma and KDE applications` | `sddm` |
-| GNOME | `sudo pacman -S gnome # Install the GNOME desktop group` | `gdm` |
-| Xfce | `sudo pacman -S xfce4 xfce4-goodies # Install Xfce and its extra tools` | `lightdm lightdm-gtk-greeter` |
+| KDE Plasma | `sudo pacman -S plasma kde-applications` | `sddm` |
+| GNOME | `sudo pacman -S gnome` | `gdm` |
+| Xfce | `sudo pacman -S xfce4 xfce4-goodies` | `lightdm lightdm-gtk-greeter` |
+
+The commands above install the desktop package groups shown in the table. Run the one for the desktop you chose.
 
 For Xfce, install and configure LightDM's greeter before enabling it. Other desktops and window managers can use a different display manager or start from a TTY. Install the desktop packages, then enable the corresponding display manager at boot:
 
+For KDE Plasma, enable SDDM at boot:
+
 ```bash
-sudo systemctl enable sddm # Enable SDDM at boot for KDE Plasma.
-# For GNOME, use this instead:
-sudo systemctl enable gdm # Enable GDM at boot for GNOME.
-# For Xfce after configuring its greeter, use this instead:
-sudo systemctl enable lightdm # Enable LightDM at boot for Xfce.
+sudo systemctl enable sddm
 ```
 
-Do not enable more than one display manager. Reboot or run `sudo systemctl start <display-manager> # Start the chosen display manager now` to test.
+For GNOME, enable GDM at boot instead:
+
+```bash
+sudo systemctl enable gdm
+```
+
+For Xfce, configure LightDM's greeter first, then enable LightDM:
+
+```bash
+sudo systemctl enable lightdm
+```
+
+Do not enable more than one display manager. To start the chosen display manager now for testing, run:
+
+```bash
+sudo systemctl start <display-manager>
+```
 
 ### Configure PipeWire audio
 
 Install PipeWire, its PulseAudio and ALSA compatibility layers, and WirePlumber (the session manager):
 
+Install PipeWire, its PulseAudio and ALSA compatibility layers, and WirePlumber:
+
 ```bash
-sudo pacman -S pipewire-audio pipewire-pulse pipewire-alsa wireplumber # Install PipeWire, compatibility layers, and its session manager.
+sudo pacman -S pipewire-audio pipewire-pulse pipewire-alsa wireplumber
 ```
 
 PipeWire's user services are socket-activated when the user logs in; no system-wide service enable is needed. Log out and back in (or reboot), then check audio in the desktop's sound settings. Do not run PulseAudio alongside `pipewire-pulse`.
@@ -226,11 +417,28 @@ PipeWire's user services are socket-activated when the user logs in; no system-w
 
 NetworkManager was installed with the base system. Enable these system services:
 
+Install Bluetooth tools and the printing service:
+
 ```bash
-sudo pacman -S bluez bluez-utils cups # Install Bluetooth tools and the printing service.
-sudo systemctl enable --now NetworkManager.service # Enable and start networking now.
-sudo systemctl enable --now bluetooth.service # Enable and start Bluetooth now.
-sudo systemctl enable --now cups.service # Enable and start printing now.
+sudo pacman -S bluez bluez-utils cups
+```
+
+Enable and start NetworkManager now:
+
+```bash
+sudo systemctl enable --now NetworkManager.service
+```
+
+Enable and start Bluetooth now:
+
+```bash
+sudo systemctl enable --now bluetooth.service
+```
+
+Enable and start printing now:
+
+```bash
+sudo systemctl enable --now cups.service
 ```
 
 Use the desktop's network and Bluetooth settings, or `nmcli` and `bluetoothctl`. CUPS provides the printing service; add printer drivers as needed and open `http://localhost:631` to configure printers. Some printers require a vendor or model-specific driver package.
