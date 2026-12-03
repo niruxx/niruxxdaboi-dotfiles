@@ -1,22 +1,14 @@
 # Arch Linux Installation Guide: LUKS/LVM with rEFInd
 
-This guide focuses on installing Arch Linux with disk encryption, LVM, and rEFInd. It has two installation paths. Choose **one**:
-
-- **[Archinstall](#path-a-archinstall)**: configure the disk and install from the Arch ISO menus.
-- **[Manual install](#path-b-manual-install)**: partition, encrypt, configure LVM, and install from shell commands.
-
-Both paths target the same Arch layout and rejoin at [First boot](#first-boot-and-check-refind). The Arch installation is complete after the shared first-boot checks. Later sections are optional post-install instructions for adding a CachyOS EAC boot configuration and, if desired, installing Fortnite.
+This guide covers a manual Arch Linux installation with disk encryption, LVM, and rEFInd, followed by first-boot checks and desktop setup. For the optional post-install Fortnite and EACv2 setup, see [POST-Fortnite-EACv2-Instructions.md](POST-Fortnite-EACv2-Instructions.md).
 
 > **Read before proceeding**
 >
-> - This is an installation plan, not a tested recipe. Arch, CachyOS, Epic, and anti-cheat requirements can change. Check the current [Easy Anti-Cheat Linux setup information](https://www.easy.ac/support/articles#linux-setup) and CachyOS documentation before changing Secure Boot or installing packages.
-> - **The installation paths erase the selected target disk. Back up your data and verify the disk device before running partitioning commands.**
-
-The optional EAC and Fortnite setup is separate from installing Arch. Plain Arch is not a distro Epic lists as tested; that optional setup adds a CachyOS-signed kernel and boot manager for the game session. Game support and tournament availability can change.
+> - This is an installation plan, not a tested recipe. Arch packages and firmware behavior can change; check current Arch documentation when troubleshooting.
 
 ## Target Arch layout
 
-Both paths should produce this layout:
+The installation produces this layout:
 
 | Component | Configuration |
 |---|---|
@@ -26,87 +18,16 @@ Both paths should produce this layout:
 | LVM | One VG named `archlinux-vg`, one ext4 LV named `root` |
 | Home | Directory on `/`, no separate LV |
 | Normal boot | rEFInd and the Arch `linux` kernel |
-| Optional game boot | CachyOS-signed systemd-boot and `linux-cachyos-eac`, selected with one-time firmware `BootNext` |
-
-The optional EAC setup uses a different signed kernel and boot manager for the game session. Do not sign CachyOS's EAC kernel or signed systemd-boot with your own key.
 
 ## Before you start
 
-- Enable **UEFI**, **TPM 2.0** (AMD fTPM or Intel PTT), and **IOMMU** in firmware (AMD-Vi on AMD or VT-d on Intel).
+- Enable **UEFI** in firmware.
 - Leave Secure Boot disabled while installing. It will be enabled after keys and boot files are prepared.
 - Boot the current Arch ISO in UEFI mode and connect to the internet.
 - Identify the target disk with `lsblk`. The examples below use `/dev/nvme0n1`; substitute your actual disk and partition names throughout.
-- GPU notes: AMD's in-tree driver needs no special kernel module. NVIDIA EAC boot requires Turing (GTX 16 / RTX 20) or newer and the `linux-cachyos-eac-nvidia-open` package. DKMS modules will not load in that EAC session.
+- Identify your CPU and GPU so you can choose the matching microcode and graphics packages below.
 
-## Choose an installation path
-
-Complete **Path A or Path B**, not both. After the chosen path, continue at [First boot and check rEFInd](#first-boot-and-check-refind).
-
-## Path A: Archinstall
-
-Boot the Arch ISO, verify networking, and start `archinstall`. Menu names vary by version, so check the configuration summary before confirming the install.
-
-### Configure the disk
-
-1. Choose manual partitioning for the target disk.
-2. Create a 1 GiB EFI System Partition, FAT32, mounted at `/boot`.
-3. Use the rest of the disk for a LUKS container with LVM inside it. Set a strong passphrase.
-4. Create one volume group named `archlinux-vg` and one logical volume named `root`. Format it as ext4 and mount it at `/`. Do not create a separate home volume.
-5. Confirm the summary shows the intended disk, ESP at `/boot`, encrypted LVM root, and no other disk selected for formatting.
-
-If your archinstall version cannot set the VG name directly, use the name it creates and follow [Rename the volume group](#rename-the-volume-group-if-needed) before first boot.
-
-### Configure the rest
-
-- Select **rEFInd** if offered. If it is not available, use the bootloader you can install and boot reliably, then install rEFInd from the installed system before continuing. For a systemd-boot fallback, install rEFInd with `pacman -S refind` and `refind-install`, then create `/boot/refind_linux.conf` using the correct LUKS and root options described under [Manual path: install and configure rEFInd](#7-install-and-configure-refind).
-- Choose a profile and locale. Include `sudo`, `efibootmgr`, `sbctl`, `tpm2-tools`, and `git` if archinstall does not already install them.
-- Install Arch. Reboot into the new system, or use the live environment for any pre-boot corrections below.
-
-### Optional: save or replay archinstall configuration
-
-Use archinstall's **Save configuration** option to save `user_configuration.json`. A separate `user_credentials.json` may contain passwords in plain text: never commit or share it, and remove it after use. Files stored under `/tmp` on the live ISO disappear at reboot.
-
-You can replay a saved configuration with:
-
-```bash
-archinstall --config /path/to/user_configuration.json --creds /path/to/user_credentials.json
-```
-
-Review the disk target and partition layout in the configuration before replaying: it can erase the selected disk. Check `archinstall --help` for options supported by your installed version. Avoid unattended modes unless you have verified every setting.
-
-### Rename the volume group if needed
-
-Skip this if the VG is already named `archlinux-vg`. Do this before first boot, from the live ISO, with the target system unmounted. Replace `<old-vg>` and device placeholders with values from `vgs`, `lsblk`, and `blkid`.
-
-```bash
-cryptsetup open /dev/<luks-partition> cryptlvm  # skip if already open
-umount -R /mnt 2>/dev/null
-vgchange -an <old-vg>
-vgrename <old-vg> archlinux-vg
-vgchange -ay archlinux-vg
-lvs
-```
-
-If archinstall created a separate `home` LV, remove it only on a fresh install with no needed data in it, then extend root:
-
-```bash
-lvremove /dev/archlinux-vg/home
-lvextend -r -l +100%FREE /dev/archlinux-vg/root
-```
-
-If `lvextend -r` cannot grow ext4, run `e2fsck -f /dev/archlinux-vg/root` followed by `resize2fs /dev/archlinux-vg/root`. Mount the root and ESP, remove the `/home` entry from `/mnt/etc/fstab`, then recreate the user's home directory inside the installed system if needed. Do not run these removal commands on a volume containing data you want to keep.
-
-When renaming an existing VG, inspect the installed fstab and rEFInd options for old device paths. UUID-based root references do not change. Update any `/dev/<old-vg>/root` or mapper reference to `/dev/archlinux-vg/root` or `/dev/mapper/archlinux--vg-root`, then rebuild initramfs:
-
-```bash
-mount /dev/archlinux-vg/root /mnt
-mount /dev/<esp-partition> /mnt/boot
-grep -rn '<old-vg>' /mnt/etc/fstab /mnt/boot/refind_linux.conf /mnt/boot/EFI/refind/refind.conf 2>/dev/null
-arch-chroot /mnt mkinitcpio -P
-umount -R /mnt
-```
-
-## Path B: Manual install
+## Manual install
 
 These commands create the target layout from the live ISO. Substitute the disk, CPU microcode package, timezone, hostname, and username. **The partitioning commands erase `/dev/nvme0n1`.**
 
@@ -148,10 +69,23 @@ mount --mkdir /dev/nvme0n1p1 /mnt/boot
 
 ### 4. Install the base system
 
-Use `amd-ucode` or `intel-ucode` to match your CPU.
+Choose the CPU microcode package and GPU packages for your hardware. AMD CPUs use `amd-ucode`; Intel CPUs use `intel-ucode`. For mixed-vendor systems, install both microcode packages. AMD GPUs use the kernel's `amdgpu` driver plus Mesa's Vulkan driver. Intel integrated GPUs use Mesa and the Intel Vulkan driver. NVIDIA package choice depends on GPU generation and is described below.
+
+Install the matching packages with the base system. Replace `<microcode>` and `<gpu-packages>` with the values from the table; do not type the angle-bracket placeholders literally.
+
+| Hardware | Packages to substitute |
+|---|---|
+| AMD CPU | `<microcode>` = `amd-ucode` |
+| Intel CPU | `<microcode>` = `intel-ucode` |
+| AMD Radeon GPU (GCN or newer) | `<gpu-packages>` = `mesa vulkan-radeon` |
+| Intel integrated GPU | `<gpu-packages>` = `mesa vulkan-intel` |
+| NVIDIA GPU supported by current proprietary driver | `<gpu-packages>` = `nvidia nvidia-utils` |
+| NVIDIA GPU supported by current open kernel modules | `<gpu-packages>` = `nvidia-open nvidia-utils` |
+
+For 32-bit games and applications, enable `[multilib]` in `/etc/pacman.conf` after installation and install `lib32-mesa` plus the matching `lib32-vulkan-radeon`, `lib32-vulkan-intel`, or `lib32-nvidia-utils` package. NVIDIA support varies by GPU generation: check the current Arch NVIDIA page and select its appropriate driver package. If using a kernel other than `linux`, choose the matching driver variant (often a DKMS package) and install kernel headers. Packages such as `nvidia` or `nvidia-open` build for Arch's current `linux` kernel; prefer the open module for supported recent GPUs. For older supported cards, use the proprietary driver package appropriate to that generation.
 
 ```bash
-pacstrap -K /mnt base linux linux-firmware amd-ucode \
+pacstrap -K /mnt base linux linux-firmware <microcode> <gpu-packages> \
   lvm2 cryptsetup sudo vim networkmanager refind efibootmgr \
   sbctl tpm2-tools git
 genfstab -U /mnt >> /mnt/etc/fstab
@@ -218,7 +152,7 @@ umount -R /mnt
 reboot
 ```
 
-Continue with the shared steps below. A manual install does not create an archinstall JSON configuration.
+Continue with [First boot and check rEFInd](#first-boot-and-check-refind), then install a desktop environment and configure its services.
 
 ## First boot and check rEFInd
 
@@ -231,165 +165,66 @@ findmnt /
 sudo vgs
 ```
 
-If desired, hide the EAC kernel from rEFInd because booting it through rEFInd does not perform the required EAC boot flow. Add this to `/boot/EFI/refind/refind.conf`:
+## Install a desktop environment and enable services
 
-```text
-dont_scan_files vmlinuz-linux-cachyos-eac
-```
+Run these steps after the first successful boot. Pick a desktop environment and its display manager. Enable only the display manager you installed. The package groups and display managers below are examples; review each environment's ArchWiki installation page for optional components.
 
-## Optional post-install: configure Secure Boot and the EAC boot
+### Create standard user directories
 
-Skip this section if you only want a standard Arch installation. The following steps change Secure Boot keys and add a second boot configuration. Follow current CachyOS and `sbctl` documentation as package and firmware behavior can change.
-
-### Prepare Secure Boot for the normal Arch boot
-
-Put the firmware in Setup Mode by clearing its Secure Boot keys while keeping Secure Boot disabled. Then create your own signing keys:
+Install `xdg-user-dirs`, then run its update command as your regular user (not with `sudo`) after logging into the desktop. It creates standard folders such as `~/Documents`, `~/Downloads`, `~/Music`, `~/Pictures`, and `~/Videos`:
 
 ```bash
-sudo sbctl status       # Setup Mode should be enabled
-sudo sbctl create-keys
+sudo pacman -S xdg-user-dirs
+xdg-user-dirs-update
 ```
 
-Do not enroll keys yet. Enroll your keys and the CachyOS EAC certificate together in the next section.
+To use localized folder names, set `LANG` in your locale configuration before running `xdg-user-dirs-update`. The command records the folder paths in `~/.config/user-dirs.dirs`; edit that file if you want different names or locations.
 
-### Add the CachyOS EAC boot
+### Install a desktop environment
 
-### Add the CachyOS repository
+Choose one desktop environment, or install only a window manager if you prefer a minimal setup:
 
-Follow the current official CachyOS instructions for adding its repository to plain Arch, including its signing key, keyring, and mirrorlist. Put `[cachyos]` below `[core]`, `[extra]`, and `[multilib]` so Arch packages take precedence. Do not use a helper script that replaces core system packages unless that is intentional.
+| Desktop | Example install command | Display manager options |
+|---|---|---|
+| KDE Plasma | `sudo pacman -S plasma kde-applications` | `sddm` |
+| GNOME | `sudo pacman -S gnome` | `gdm` |
+| Xfce | `sudo pacman -S xfce4 xfce4-goodies` | `lightdm lightdm-gtk-greeter` |
 
-Check package availability with your current repository configuration:
+For Xfce, install and configure LightDM's greeter before enabling it. Other desktops and window managers can use a different display manager or start from a TTY. Install the desktop packages, then enable the corresponding display manager at boot:
 
 ```bash
-pacman -Si linux-cachyos-eac systemd-boot-cachyos-signed
+sudo systemctl enable sddm
+# or, for GNOME:
+sudo systemctl enable gdm
+# or, for Xfce with LightDM configured:
+sudo systemctl enable lightdm
 ```
 
-### Install the EAC kernel and signed boot manager
+Do not enable more than one display manager. Reboot or start it with `sudo systemctl start <display-manager>` to test.
+
+### Configure PipeWire audio
+
+Install PipeWire, its PulseAudio and ALSA compatibility layers, and WirePlumber (the session manager):
 
 ```bash
-sudo pacman -S linux-cachyos-eac systemd-boot-cachyos-signed
-# NVIDIA only:
-# sudo pacman -S linux-cachyos-eac-nvidia-open
+sudo pacman -S pipewire-audio pipewire-pulse pipewire-alsa wireplumber
 ```
 
-Do not install `linux-cachyos-eac-headers` for this setup. Do not run `bootctl install`; the signed systemd-boot will be placed at a separate path and firmware entry.
+PipeWire's user services are socket-activated when the user logs in; no system-wide service enable is needed. Log out and back in (or reboot), then check audio in the desktop's sound settings. Do not run PulseAudio alongside `pipewire-pulse`.
 
-Check that the kernel and initramfs are on the ESP:
+### Enable NetworkManager, Bluetooth, and printing
+
+NetworkManager was installed with the base system. Enable these system services:
 
 ```bash
-ls -l /boot/vmlinuz-linux-cachyos-eac /boot/initramfs-linux-cachyos-eac.img
+sudo pacman -S bluez bluez-utils cups
+sudo systemctl enable --now NetworkManager.service
+sudo systemctl enable --now bluetooth.service
+sudo systemctl enable --now cups.service
 ```
 
-If the EAC initramfs does not unlock LUKS, check its mkinitcpio hooks and regenerate it with `sudo mkinitcpio -P`.
+Use the desktop's network and Bluetooth settings, or `nmcli` and `bluetoothctl`. CUPS provides the printing service; add printer drivers as needed and open `http://localhost:631` to configure printers. Some printers require a vendor or model-specific driver package.
 
-### Enroll keys
+## Optional Fortnite and EACv2 setup
 
-Obtain `cachyos-eac-ca.der` using the current CachyOS EAC instructions. Install the certificate and enroll keys:
-
-```bash
-sudo install -Dm644 cachyos-eac-ca.der /var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der
-sudo sbctl enroll-keys --microsoft --firmware-builtin --custom
-# If firmware-builtin keys are unavailable, follow sbctl's guidance and omit that option.
-sudo sbctl list-enrolled-keys
-```
-
-Confirm the enrolled database includes the CachyOS EAC certificate.
-
-### Sign your Arch boot files
-
-```bash
-sudo sbctl sign -s /boot/EFI/refind/refind_x64.efi
-sudo sbctl sign -s /boot/vmlinuz-linux
-# Sign any rEFInd drivers you use, if applicable.
-sudo sbctl list-files
-```
-
-Never sign `vmlinuz-linux-cachyos-eac` or the CachyOS signed systemd-boot with your own key. If either is listed by `sbctl`, remove its signing entry and reinstall the relevant package.
-
-### Create a separate firmware entry for CachyOS systemd-boot
-
-The ESP is mounted at `/boot` in this guide.
-
-```bash
-ESP=/boot
-sudo install -Dm644 /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed \
-  "$ESP/EFI/cachyos-eac/systemd-bootx64.efi"
-
-ESP_DEV="$(findmnt -no SOURCE "$ESP")"
-ESP_DISK="/dev/$(lsblk -no PKNAME "$ESP_DEV")"
-ESP_PART="$(cat "/sys/class/block/$(basename "$ESP_DEV")/partition")"
-sudo efibootmgr --create-only --disk "$ESP_DISK" --part "$ESP_PART" \
-  --label 'CachyOS EAC' --loader '\EFI\cachyos-eac\systemd-bootx64.efi'
-efibootmgr
-```
-
-Check that rEFInd remains first in `BootOrder`. These device-detection commands may need adjustment if the ESP is on a whole-disk device, a RAID setup, or another nonstandard layout.
-
-### Create the EAC systemd-boot entry
-
-Start from the currently working Arch command line so the LUKS and root options are retained, then append the EAC requirements:
-
-```bash
-EAC_REQ="lockdown=integrity lsm=landlock,lockdown,yama,integrity,bpf iommu.passthrough=0 intel_iommu=on module.sig_enforce=1 sysctl.kernel.kexec_load_disabled=1"
-EAC_OPTS="$(sed -E 's/(^| )(BOOT_IMAGE|initrd)=[^ ]*//g' /proc/cmdline) $EAC_REQ"
-echo "$EAC_OPTS"  # verify root= and LUKS options are present
-```
-
-`intel_iommu=on` is harmless on AMD; IOMMU must still be enabled in firmware.
-
-```bash
-printf 'title   Arch (EAC)\nlinux   /vmlinuz-linux-cachyos-eac\ninitrd  /initramfs-linux-cachyos-eac.img\noptions %s\n' "$EAC_OPTS" \
-  | sudo install -Dm644 /dev/stdin /boot/loader/entries/cachyos-eac.conf
-printf 'default cachyos-eac.conf\ntimeout 0\n' \
-  | sudo install -Dm644 /dev/stdin /boot/loader/loader.conf
-```
-
-### Enable Secure Boot
-
-Reboot into firmware setup:
-
-```bash
-systemctl reboot --firmware-setup
-```
-
-Enable Secure Boot and verify the normal Arch entry still boots through rEFInd. `sudo sbctl status` should report Secure Boot enabled.
-
-### Boot the EAC entry and verify
-
-To play, set the one-time firmware entry and reboot. The following reboot should return to rEFInd:
-
-```bash
-N="$(efibootmgr | sed -n 's/^Boot\([0-9A-F]\{4\}\)\* CachyOS EAC.*/\1/p')"
-sudo efibootmgr --bootnext "$N" && systemctl reboot
-```
-
-You can also choose **CachyOS EAC** from the firmware's one-time boot menu. After boot, verify:
-
-```bash
-uname -r                                   # should end in -cachyos-eac
-cat /sys/kernel/security/lockdown          # integrity should be active
-cat /sys/kernel/security/lsm               # should contain bpf
-cat /proc/sys/kernel/kexec_load_disabled   # should be 1
-sudo dmesg | grep 'iommu: Default domain'  # check the IOMMU domain
-sudo sbctl status                          # Secure Boot should be enabled
-```
-
-Use the current CachyOS EAC guide's verification command to inspect the TPM event log. It should show the CachyOS EAC certificate and should not show your own key for the EAC boot.
-
-## Optional post-install: install Fortnite
-
-These steps apply after Arch is installed. Fortnite is not part of the Arch installation itself. For the protected-game configuration described in this guide, first complete the optional EAC setup above and boot the EAC entry.
-
-1. Enable `[multilib]` in `/etc/pacman.conf`, then run `sudo pacman -Syu`.
-2. Install graphics support: AMD users typically need `vulkan-radeon` and `lib32-vulkan-radeon`. NVIDIA users need the supported open kernel module for the EAC boot and their regular driver for the normal Arch boot.
-3. Follow Epic's current Linux launcher and player instructions, then install Fortnite through the launcher. The launcher and game flow may change; check Epic's current guidance.
-4. When prompted to install the anti-cheat systemd service on first launch, accept. It runs while the protected game is running.
-
-## Optional EAC and Fortnite troubleshooting
-
-- **Game reports an unsupported system:** confirm you booted via the **CachyOS EAC** firmware entry, not rEFInd, and check `/proc/cmdline` for every required EAC option.
-- **Your own key appears in the EAC TPM log:** check that you did not sign an EAC file. Remove the signing entry, reinstall `linux-cachyos-eac` and `systemd-boot-cachyos-signed`, and recopy the signed boot manager.
-- **The machine boots rEFInd instead of EAC:** `BootNext` may not have been set or firmware may have dropped the entry. Recreate the firmware entry and retry.
-- **No LUKS prompt or root not found:** confirm the kernel command line includes the correct LUKS and root options and that the initramfs contains the matching encryption and LVM hooks.
-- **A module fails to load in the EAC boot:** DKMS modules are unsigned and unavailable with this setup. Use a supported shipped module or boot the normal Arch kernel.
-- **Windows dual boot:** this guide does not configure Windows dual boot. Plan the boot entries and Secure Boot key enrollment for both systems before changing firmware keys.
+After completing the Arch installation and desktop setup, follow [POST-Fortnite-EACv2-Instructions.md](POST-Fortnite-EACv2-Instructions.md) for the optional Epic Games Launcher, Fortnite, and EACv2 configuration.
