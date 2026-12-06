@@ -292,17 +292,13 @@ refind-install
 
 `refind-install` may copy kernel options from the live ISO, which are not suitable for the installed system. Write the installed system's LUKS and root options explicitly:
 
-Read the UUID of the encrypted partition and write the kernel options rEFInd needs to unlock and mount root:
+Write the kernel options rEFInd needs to unlock and mount root, substituting the encrypted partition's UUID automatically:
 
 ```bash
-LUKS_UUID="$(blkid -s UUID -o value /dev/nvme1n1p2)"
-cat > /boot/refind_linux.conf <<EOF
-"Boot Arch" "cryptdevice=UUID=${LUKS_UUID}:cryptlvm root=/dev/mapper/archlinux--vg-root rw"
-EOF
-cat /boot/refind_linux.conf
+printf '"Boot Arch" "cryptdevice=UUID=%s:cryptlvm root=/dev/mapper/archlinux--vg-root rw"\n' "$(blkid -s UUID -o value /dev/nvme1n1p2)" | tee /boot/refind_linux.conf
 ```
 
-The final command displays the file so you can confirm the saved options.
+The command writes the entry and displays it so you can confirm the saved options.
 
 Confirm the UUID is for the LUKS partition and the root path matches the VG. The doubled hyphen in `/dev/mapper/archlinux--vg-root` represents the VG name's hyphen.
 
