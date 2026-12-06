@@ -188,8 +188,9 @@ For 32-bit games and applications, enable `[multilib]` in `/etc/pacman.conf` aft
 
 ```bash
 pacstrap -K /mnt base linux linux-firmware <microcode> <gpu-packages> \
-  lvm2 cryptsetup sudo vim networkmanager refind efibootmgr \
-  sbctl tpm2-tools git
+  lvm2 cryptsetup sudo nano vim networkmanager refind efibootmgr \
+  sbctl tpm2-tools git pipewire-audio pipewire-pulse pipewire-alsa \
+  wireplumber cups
 ```
 
 **Generate the filesystem table for the installed system:**
@@ -260,6 +261,8 @@ systemctl enable NetworkManager
 ```
 
 ### 6. Configure initramfs for LUKS and LVM
+
+This is the guide's **LVM on LUKS** layout: the disk partition is encrypted with LUKS, and LVM (the `archlinux-vg` volume group and `root` logical volume) lives inside the unlocked mapping. Keep the `cryptsetup` and LVM setup in step 3, this initramfs configuration, and the matching `cryptdevice=` and root options in rEFInd in sync.
 
 Edit `/etc/mkinitcpio.conf` and set `HOOKS` with `encrypt` before `lvm2`:
 
@@ -403,24 +406,16 @@ sudo systemctl start <display-manager>
 
 ### Configure PipeWire audio
 
-Install PipeWire, its PulseAudio and ALSA compatibility layers, and WirePlumber (the session manager):
-
-Install PipeWire, its PulseAudio and ALSA compatibility layers, and WirePlumber:
-
-```bash
-sudo pacman -S pipewire-audio pipewire-pulse pipewire-alsa wireplumber
-```
-
-PipeWire's user services are socket-activated when the user logs in; no system-wide service enable is needed. Log out and back in (or reboot), then check audio in the desktop's sound settings. Do not run PulseAudio alongside `pipewire-pulse`.
+PipeWire, its PulseAudio and ALSA compatibility layers, and WirePlumber (the session manager) were installed with the base system. Its user services are socket-activated when the user logs in; no system-wide service enable is needed. Log out and back in (or reboot), then check audio in the desktop's sound settings. Do not run PulseAudio alongside `pipewire-pulse`.
 
 ### Enable NetworkManager, Bluetooth, and printing
 
 NetworkManager was installed with the base system. Enable these system services:
 
-Install Bluetooth tools and the printing service:
+Install Bluetooth tools (CUPS was installed with the base system):
 
 ```bash
-sudo pacman -S bluez bluez-utils cups
+sudo pacman -S bluez bluez-utils
 ```
 
 Enable and start NetworkManager now:
@@ -442,6 +437,60 @@ sudo systemctl enable --now cups.service
 ```
 
 Use the desktop's network and Bluetooth settings, or `nmcli` and `bluetoothctl`. CUPS provides the printing service; add printer drivers as needed and open `http://localhost:631` to configure printers. Some printers require a vendor or model-specific driver package.
+
+### Install and enable a firewall
+
+Choose **one** firewall frontend. Do not enable both UFW and firewalld; both manage firewall rules and can conflict. These commands install and enable the selected service immediately and at boot.
+
+For firewalld:
+
+```bash
+sudo pacman -S firewalld
+sudo systemctl enable --now firewalld.service
+```
+
+For UFW:
+
+```bash
+sudo pacman -S ufw
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw enable
+sudo systemctl enable --now ufw.service
+```
+
+If you administer this machine over SSH, allow SSH before enabling UFW (`sudo ufw allow OpenSSH`) to avoid locking yourself out. Check status with `sudo firewall-cmd --state` for firewalld or `sudo ufw status verbose` for UFW. Open only the ports/services you need.
+
+### Install Plymouth with the BGRT default theme
+
+Plymouth provides a graphical boot splash and passphrase prompt. Install it after the first boot, then add its initramfs hook and kernel options so it can display during the LUKS unlock. Arch's Plymouth package includes the `bgrt` theme, which displays the firmware logo when supported.
+
+Install Plymouth and select `bgrt`, rebuilding the initramfs:
+
+```bash
+sudo pacman -S plymouth
+sudo plymouth-set-default-theme -R bgrt
+```
+
+Edit `/etc/mkinitcpio.conf` and add `plymouth` immediately after `udev` in the existing `HOOKS` line, preserving the current encryption and LVM hooks. For the hook line used earlier in this guide:
+
+```text
+HOOKS=(base udev plymouth autodetect microcode modconf kms keyboard keymap consolefont block encrypt lvm2 filesystems fsck)
+```
+
+Rebuild the initramfs after editing:
+
+```bash
+sudo mkinitcpio -P
+```
+
+Edit `/boot/refind_linux.conf` and add `quiet splash` to the kernel options, keeping the existing `cryptdevice=...`, root device, and `rw` options. For example, the guide's entry becomes:
+
+```text
+"Boot Arch" "quiet splash cryptdevice=UUID=<LUKS_UUID>:cryptlvm root=/dev/mapper/archlinux--vg-root rw"
+```
+
+Replace `<LUKS_UUID>` with the UUID already recorded in that file. Confirm the `plymouth` hook is present and the initramfs rebuild completed before rebooting; keep a working boot entry or the Arch ISO available in case the display setup needs troubleshooting. Firmware without BGRT logo support may show no vendor logo.
 
 ## Optional Fortnite and EACv2 setup
 
