@@ -190,7 +190,7 @@ For 32-bit games and applications, enable `[multilib]` in `/etc/pacman.conf` aft
 pacstrap -K /mnt base linux linux-firmware <microcode> <gpu-packages> \
   lvm2 cryptsetup sudo nano vim networkmanager refind efibootmgr \
   sbctl tpm2-tools git pipewire-audio pipewire-pulse pipewire-alsa \
-  wireplumber cups flatpak plymouth
+  wireplumber cups flatpak plymouth bluez bluez-utils
 ```
 
 **Generate the filesystem table for the installed system:**
@@ -256,11 +256,13 @@ EDITOR=nano visudo
 
 Alternatively, use `EDITOR=vim visudo`. Save and exit, then verify sudo access after leaving the chroot by logging in as the new user and running `sudo -v`.
 
-Enable NetworkManager at boot:
+Enable the system services that should be available on the first boot:
 
 ```bash
-systemctl enable NetworkManager
+systemctl enable NetworkManager.service bluetooth.service cups.service
 ```
+
+This enables NetworkManager for networking, Bluetooth, and CUPS printing before leaving the chroot. They will start on the first boot.
 
 ### 6. Configure initramfs for LUKS and LVM
 
@@ -408,35 +410,9 @@ sudo systemctl start <display-manager>
 
 PipeWire, its PulseAudio and ALSA compatibility layers, and WirePlumber (the session manager) were installed with the base system. Its user services are socket-activated when the user logs in; no system-wide service enable is needed. Log out and back in (or reboot), then check audio in the desktop's sound settings. Do not run PulseAudio alongside `pipewire-pulse`.
 
-### Enable NetworkManager, Bluetooth, and printing
+### Check networking, Bluetooth, and printing after first boot
 
-NetworkManager was installed with the base system. Enable these system services:
-
-Install Bluetooth tools (CUPS was installed with the base system):
-
-```bash
-sudo pacman -S bluez bluez-utils
-```
-
-Enable and start NetworkManager now:
-
-```bash
-sudo systemctl enable --now NetworkManager.service
-```
-
-Enable and start Bluetooth now:
-
-```bash
-sudo systemctl enable --now bluetooth.service
-```
-
-Enable and start printing now:
-
-```bash
-sudo systemctl enable --now cups.service
-```
-
-Use the desktop's network and Bluetooth settings, or `nmcli` and `bluetoothctl`. CUPS provides the printing service; add printer drivers as needed and open `http://localhost:631` to configure printers. Some printers require a vendor or model-specific driver package.
+NetworkManager, Bluetooth, and CUPS were enabled during installation and should already be running. Use the desktop's network and Bluetooth settings, or `nmcli` and `bluetoothctl`. CUPS provides the printing service; add printer drivers as needed and open `http://localhost:631` to configure printers. Some printers require a vendor or model-specific driver package. Check service status with `systemctl status NetworkManager bluetooth cups` if any are unavailable.
 
 ### Install and enable a firewall
 
