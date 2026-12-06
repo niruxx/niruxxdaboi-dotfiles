@@ -190,7 +190,7 @@ For 32-bit games and applications, enable `[multilib]` in `/etc/pacman.conf` aft
 pacstrap -K /mnt base linux linux-firmware <microcode> <gpu-packages> \
   lvm2 cryptsetup sudo nano vim networkmanager refind efibootmgr \
   sbctl tpm2-tools git pipewire-audio pipewire-pulse pipewire-alsa \
-  wireplumber cups flatpak
+  wireplumber cups flatpak plymouth
 ```
 
 **Generate the filesystem table for the installed system:**
@@ -264,23 +264,25 @@ systemctl enable NetworkManager
 
 ### 6. Configure initramfs for LUKS and LVM
 
-This is the guide's **LVM on LUKS** layout: the disk partition is encrypted with LUKS, and LVM (the `archlinux-vg` volume group and `root` logical volume) lives inside the unlocked mapping. Keep the `cryptsetup` and LVM setup in step 3, this initramfs configuration, and the matching `cryptdevice=` and root options in rEFInd in sync.
+This is the guide's **LVM on LUKS** layout: the disk partition is encrypted with LUKS, and LVM (the `archlinux-vg` volume group and `root` logical volume) lives inside the unlocked mapping. Keep the `cryptsetup` and LVM setup in step 3, this initramfs configuration, and the matching `rd.luks.name=` and root options in rEFInd in sync.
 
-Edit `/etc/mkinitcpio.conf` and set `HOOKS` with `encrypt` before `lvm2`:
+The default Arch initramfs is systemd-based. Set the `bgrt` Plymouth theme, then edit `/etc/mkinitcpio.conf` and use the systemd hooks shown below. `sd-encrypt` replaces `encrypt`; do not include `udev`, `encrypt`, `keymap`, or `consolefont` with this systemd hook set.
 
-```text
-HOOKS=(base udev autodetect microcode modconf kms keyboard keymap consolefont block encrypt lvm2 filesystems fsck)
+```bash
+plymouth-set-default-theme bgrt
 ```
 
-Then rebuild initramfs:
+```text
+HOOKS=(base systemd autodetect microcode modconf kms keyboard sd-vconsole block plymouth sd-encrypt lvm2 filesystems fsck)
+```
 
-Rebuild all initramfs images with the configured encryption and LVM hooks:
+Rebuild all initramfs images with the configured Plymouth, encryption, and LVM hooks:
 
 ```bash
 mkinitcpio -P
 ```
 
-This uses the `encrypt` and `cryptdevice=` style. If you choose systemd-based initramfs hooks instead, use `sd-encrypt` and its matching `rd.luks.name=` option; do not mix the two styles.
+This uses systemd-based initramfs hooks. `sd-encrypt` uses `rd.luks.name=`; do not use `cryptdevice=` with this hook. Plymouth's splash requires the `quiet splash` kernel options added below.
 
 ### 7. Install and configure rEFInd
 
@@ -295,7 +297,7 @@ refind-install
 Write the kernel options rEFInd needs to unlock and mount root, substituting the encrypted partition's UUID automatically:
 
 ```bash
-printf '"Boot Arch" "cryptdevice=UUID=%s:cryptlvm root=/dev/mapper/archlinux--vg-root rw"\n' "$(blkid -s UUID -o value /dev/nvme1n1p2)" | tee /boot/refind_linux.conf
+printf '"Boot Arch" "quiet splash rd.luks.name=%s=cryptlvm root=/dev/mapper/archlinux--vg-root rw"\n' "$(blkid -s UUID -o value /dev/nvme1n1p2)" | tee /boot/refind_linux.conf
 ```
 
 The command writes the entry and displays it so you can confirm the saved options.
@@ -458,37 +460,6 @@ sudo systemctl enable --now ufw.service
 ```
 
 If you administer this machine over SSH, allow SSH before enabling UFW (`sudo ufw allow OpenSSH`) to avoid locking yourself out. Check status with `sudo firewall-cmd --state` for firewalld or `sudo ufw status verbose` for UFW. Open only the ports/services you need.
-
-### Install Plymouth with the BGRT default theme
-
-Plymouth provides a graphical boot splash and passphrase prompt. Install it after the first boot, then add its initramfs hook and kernel options so it can display during the LUKS unlock. Arch's Plymouth package includes the `bgrt` theme, which displays the firmware logo when supported.
-
-Install Plymouth and select `bgrt`, rebuilding the initramfs:
-
-```bash
-sudo pacman -S plymouth
-sudo plymouth-set-default-theme -R bgrt
-```
-
-Edit `/etc/mkinitcpio.conf` and add `plymouth` immediately after `udev` in the existing `HOOKS` line, preserving the current encryption and LVM hooks. For the hook line used earlier in this guide:
-
-```text
-HOOKS=(base udev plymouth autodetect microcode modconf kms keyboard keymap consolefont block encrypt lvm2 filesystems fsck)
-```
-
-Rebuild the initramfs after editing:
-
-```bash
-sudo mkinitcpio -P
-```
-
-Edit `/boot/refind_linux.conf` and add `quiet splash` to the kernel options, keeping the existing `cryptdevice=...`, root device, and `rw` options. For example, the guide's entry becomes:
-
-```text
-"Boot Arch" "quiet splash cryptdevice=UUID=<LUKS_UUID>:cryptlvm root=/dev/mapper/archlinux--vg-root rw"
-```
-
-Replace `<LUKS_UUID>` with the UUID already recorded in that file. Confirm the `plymouth` hook is present and the initramfs rebuild completed before rebooting; keep a working boot entry or the Arch ISO available in case the display setup needs troubleshooting. Firmware without BGRT logo support may show no vendor logo.
 
 ## Optional Fortnite and EACv2 setup
 
