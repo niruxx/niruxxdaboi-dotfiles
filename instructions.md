@@ -190,7 +190,7 @@ For 32-bit games and applications, enable `[multilib]` in `/etc/pacman.conf` aft
 pacstrap -K /mnt base linux linux-firmware <microcode> <gpu-packages> \
   lvm2 cryptsetup sudo nano vim networkmanager refind efibootmgr \
   sbctl tpm2-tools git pipewire-audio pipewire-pulse pipewire-alsa \
-  wireplumber cups
+  wireplumber cups flatpak
 ```
 
 **Generate the filesystem table for the installed system:**
@@ -248,11 +248,13 @@ useradd -m -G wheel <user>
 passwd <user>
 ```
 
-Safely edit the sudoers file and uncomment the `%wheel` rule:
+Safely edit `/etc/sudoers` with `visudo`. Uncomment the `%wheel ALL=(ALL:ALL) ALL` line to allow members of `wheel` to run commands with `sudo`. If that rule is absent, add it as a new line; do not edit the file with a regular editor because `visudo` checks the syntax before saving. The user created above is already in `wheel`.
 
 ```bash
-EDITOR=vim visudo
+EDITOR=nano visudo
 ```
+
+Alternatively, use `EDITOR=vim visudo`. Save and exit, then verify sudo access after leaving the chroot by logging in as the new user and running `sudo -v`.
 
 Enable NetworkManager at boot:
 
