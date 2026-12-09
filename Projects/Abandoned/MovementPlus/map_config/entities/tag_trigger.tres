@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TrenchBroomTag" format=3]
+
+[ext_resource type="Script" path="res://addons/func_godot/src/trenchbroom/trenchbroom_tag.gd" id="1_lu2p3"]
+
+[resource]
+script = ExtResource("1_lu2p3")
+tag_name = "Trigger"
+tag_match_type = 1
+tag_pattern = "trigger*"
+texture_name = "special/trigger"

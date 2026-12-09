@@ -1,0 +1,14 @@
+[remap]
+
+importer="func_godot.map"
+type="Resource"
+uid="uid://db0tukj1or28v"
+path="res://.godot/imported/surf_cascade.map-9610fe1d55e8c5b7801bc01572020d5e.tres"
+
+[deps]
+
+source_file="res://maps/surf_cascade.map"
+dest_files=["res://.godot/imported/surf_cascade.map-9610fe1d55e8c5b7801bc01572020d5e.tres"]
+
+[params]
+

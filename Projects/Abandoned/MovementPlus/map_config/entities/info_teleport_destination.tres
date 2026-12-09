@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FuncGodotFGDPointClass" format=3]
+
+[ext_resource type="Script" path="res://addons/func_godot/src/fgd/func_godot_fgd_point_class_display_descriptor.gd" id="1_5csvd"]
+[ext_resource type="Script" path="res://addons/func_godot/src/fgd/func_godot_fgd_point_class.gd" id="2_yldv7"]
+
+[resource]
+script = ExtResource("2_yldv7")
+classname = "info_teleport_destination"
+description = "Where a trigger_teleport sends the player. Name it with targetname."
+class_properties = Dictionary[String, Variant]({
+"angle": 0.0,
+"targetname": ""
+})
+meta_properties = Dictionary[String, Variant]({
+"color": Color(0.9, 0.9, 0.2, 1),
+"size": AABB(-16, -16, 0, 16, 16, 72)
+})
+node_class = "Marker3D"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FuncGodotMapSettings" format=3]
+
+[ext_resource type="Material" path="res://addons/func_godot/textures/default_material.tres" id="1_5kxw1"]
+[ext_resource type="Resource" path="res://map_config/movementplus_fgd.tres" id="2_dgpyl"]
+[ext_resource type="Script" path="res://addons/func_godot/src/map/func_godot_map_settings.gd" id="3_3j83q"]
+[ext_resource type="Script" path="res://addons/func_godot/src/import/quake_wad_file.gd" id="4_tmuty"]
+
+[resource]
+script = ExtResource("3_3j83q")
+inverse_scale_factor = 39.3700787
+entity_fgd = ExtResource("2_dgpyl")
+clip_texture = "special/clip"
+skip_texture = "special/skip"
+origin_texture = "special/origin"
+save_generated_materials = false

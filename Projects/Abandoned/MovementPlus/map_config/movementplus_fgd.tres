@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FuncGodotFGDFile" format=3]
+
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/phong_base.tres" id="1_s7ykw"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/vertex_merge_distance_base.tres" id="2_y3ws1"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/cull_interior_faces.tres" id="3_jfs2w"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/func_geo.tres" id="4_6esku"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/func_detail.tres" id="5_m7u2g"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/func_detail_illusionary.tres" id="6_6ar2m"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/func_illusionary.tres" id="7_dw8ae"]
+[ext_resource type="Resource" path="res://map_config/entities/worldspawn.tres" id="8_x2gq3"]
+[ext_resource type="Resource" path="res://map_config/entities/info_player_start.tres" id="9_tfxe4"]
+[ext_resource type="Resource" path="res://map_config/entities/info_teleport_destination.tres" id="10_r3psa"]
+[ext_resource type="Resource" path="res://map_config/entities/trigger_teleport.tres" id="11_rng6x"]
+[ext_resource type="Resource" path="res://map_config/entities/trigger_timer_start.tres" id="12_wdw0a"]
+[ext_resource type="Resource" path="res://map_config/entities/trigger_timer_end.tres" id="13_tr8im"]
+[ext_resource type="Script" path="res://addons/func_godot/src/fgd/func_godot_fgd_file.gd" id="14_6kbsj"]
+
+[resource]
+script = ExtResource("14_6kbsj")
+fgd_name = "MovementPlus"
+entity_definitions = Array[Resource]([ExtResource("1_s7ykw"), ExtResource("2_y3ws1"), ExtResource("3_jfs2w"), ExtResource("4_6esku"), ExtResource("5_m7u2g"), ExtResource("6_6ar2m"), ExtResource("7_dw8ae"), ExtResource("8_x2gq3"), ExtResource("9_tfxe4"), ExtResource("10_r3psa"), ExtResource("11_rng6x"), ExtResource("12_wdw0a"), ExtResource("13_tr8im")])

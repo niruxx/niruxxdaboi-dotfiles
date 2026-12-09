@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+/* Design tokens - Google Photos-inspired: flat white/near-black elevated
+cards on a neutral gray canvas, soft neutral umbra shadows (no colored
+glow), Google-blue accent, restrained no-overshoot motion. Deliberately the
+opposite of the previous "glass studio" look (no backdrop-blur, no
+translucent surfaces, no violet glow shadows). Raw hex/rgba values live on
+:root (light) and are overridden under .dark; @theme below just points
+Tailwind's generated utilities (bg-accent, text-text-secondary, etc.) at
+those custom properties, so class names stay theme-agnostic and swapping is
+just toggling the `dark` class on <html>. */
+@theme {
+  --color-bg-top: var(--bg-top);
+  --color-bg-bottom: var(--bg-bottom);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-glow: var(--accent-glow);
+  --color-error: var(--error);
+  --color-hover: var(--hover);
+  --color-pressed: var(--pressed);
+  --color-highlight-edge: var(--highlight-edge);
+
+  --radius-window: 12px;
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-dock: 9999px;
+
+  --font-sans: "Google Sans", Roboto, "Segoe UI Variable", "Segoe UI", -apple-system, system-ui, sans-serif;
+
+  /* Material's standard easing - quick and deliberate, no bounce/overshoot;
+  the previous redesign's springy cubic-bezier is gone on purpose. */
+  --ease-spring: cubic-bezier(0.2, 0, 0, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --animate-capture-in: capture-in 0.32s var(--ease-smooth) both;
+  --animate-pop-in: pop-in 0.22s var(--ease-smooth) both;
+  --animate-toast-in: toast-in 0.28s var(--ease-smooth) both;
+  --animate-drift: drift 6s ease-in-out infinite;
+
+  @keyframes capture-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98) translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(2px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 10px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+}
+
+:root {
+  --bg-top: #ffffff;
+  --bg-bottom: #f1f3f4;
+  --surface: #ffffff;
+  --surface-strong: #ffffff;
+  --border: #dadce0;
+  --border-soft: #e8eaed;
+  --text: #202124;
+  --text-secondary: #5f6368;
+  --text-tertiary: #80868b;
+  --accent: #1a73e8;
+  --accent-hover: #1765cc;
+  --accent-text: #ffffff;
+  --accent-glow: #4285f4;
+  --accent-glow-shadow: rgb(60 64 67 / 20%);
+  --error: #d93025;
+  --hover: rgb(60 64 67 / 6%);
+  --pressed: rgb(60 64 67 / 12%);
+  --highlight-edge: var(--border-soft);
+}
+
+.dark {
+  --bg-top: #202124;
+  --bg-bottom: #17181a;
+  --surface: #292a2d;
+  --surface-strong: #35363a;
+  --border: rgb(255 255 255 / 14%);
+  --border-soft: rgb(255 255 255 / 8%);
+  --text: #e8eaed;
+  --text-secondary: #9aa0a6;
+  --text-tertiary: rgb(255 255 255 / 45%);
+  --accent: #8ab4f8;
+  --accent-hover: #aecbfa;
+  --accent-text: #202124;
+  --accent-glow: #aecbfa;
+  --accent-glow-shadow: rgb(0 0 0 / 45%);
+  --error: #f28b82;
+  --hover: rgb(255 255 255 / 8%);
+  --pressed: rgb(255 255 255 / 14%);
+  --highlight-edge: var(--border-soft);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overscroll-behavior: none;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Custom range slider - matches the segmented control's selected thumb and
+the toggle switch's flat accent fill (no glow). */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--border-soft);
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--surface-strong), 0 1px 4px 0 var(--accent-glow-shadow);
+  transition: transform 0.15s var(--ease-smooth);
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(0.95);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--surface-strong), 0 1px 4px 0 var(--accent-glow-shadow);
+}

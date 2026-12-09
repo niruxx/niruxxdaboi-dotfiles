@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FuncGodotFGDSolidClass" format=3]
+
+[ext_resource type="Script" path="res://addons/func_godot/src/fgd/func_godot_fgd_solid_class.gd" id="1_vybxu"]
+
+[resource]
+script = ExtResource("1_vybxu")
+build_visuals = false
+collision_shape_type = 0
+classname = "trigger_timer_start"
+description = "Run timer start zone. The timer starts when you leave it."
+meta_properties = Dictionary[String, Variant]({
+"color": Color(0.95, 0.6, 0.1, 1)
+})
+node_class = "Node3D"

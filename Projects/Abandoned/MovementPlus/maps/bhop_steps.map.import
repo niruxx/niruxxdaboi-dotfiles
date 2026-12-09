@@ -1,0 +1,11 @@
+[remap]
+
+importer="func_godot.map"
+type="Resource"
+uid="uid://xbxge0xlpiff"
+path="res://.godot/imported/bhop_steps.map-248a64bacafa227fe1f5ef0a50442951.tres"
+
+[deps]
+
+source_file="res://maps/bhop_steps.map"
+dest_files=["res://.godot/imported/bhop_steps.map-248a64bacafa227fe1f5ef0a50442951.tres"]

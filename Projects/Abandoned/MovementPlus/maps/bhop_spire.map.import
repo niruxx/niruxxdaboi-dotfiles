@@ -1,0 +1,11 @@
+[remap]
+
+importer="func_godot.map"
+type="Resource"
+uid="uid://bc1ngdbpuuls6"
+path="res://.godot/imported/bhop_spire.map-3d5ee41c84cfcd8ae1fd3c21c7c17f28.tres"
+
+[deps]
+
+source_file="res://maps/bhop_spire.map"
+dest_files=["res://.godot/imported/bhop_spire.map-3d5ee41c84cfcd8ae1fd3c21c7c17f28.tres"]

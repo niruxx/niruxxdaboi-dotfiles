@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FuncGodotFGDPointClass" format=3]
+
+[ext_resource type="Script" path="res://addons/func_godot/src/fgd/func_godot_fgd_point_class_display_descriptor.gd" id="1_sm1pl"]
+[ext_resource type="Script" path="res://addons/func_godot/src/fgd/func_godot_fgd_point_class.gd" id="2_glcvy"]
+
+[resource]
+script = ExtResource("2_glcvy")
+classname = "info_player_start"
+description = "Player spawn point. The first one is also where R (restart) sends you."
+class_properties = Dictionary[String, Variant]({
+"angle": 0.0
+})
+meta_properties = Dictionary[String, Variant]({
+"color": Color(0.2, 0.9, 0.2, 1),
+"size": AABB(-16, -16, 0, 16, 16, 72)
+})
+node_class = "Marker3D"

@@ -1,0 +1,380 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap");
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+
+  /* Google-esque accent palette — constant across themes */
+  --color-accent-blue: #4285f4;
+  --color-accent-blue-dark: #1a73e8;
+  --color-accent-red: #ea4335;
+  --color-accent-yellow: #fbbc04;
+  --color-accent-green: #34a853;
+
+  /* Semantic surface/text tokens — values swapped under .dark below,
+     so components just use bg-surface / text-primary etc. and never
+     need a dark: prefix for basic theming. */
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f1f3f4;
+  --color-surface-sidebar: #f8f9fa;
+  --color-surface-elevated: #ffffff;
+  --color-surface-hover: #f1f3f4;
+  --color-subtle: #e8eaed;
+  --color-ink: #202124;
+  --color-ink-muted: #5f6368;
+
+  --radius-card: 1rem;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 1px 3px 1px rgb(0 0 0 / 0.08);
+  --shadow-card-hover: 0 2px 6px 2px rgb(0 0 0 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.08);
+  --shadow-overlay: 0 8px 24px 4px rgb(0 0 0 / 0.2), 0 2px 6px 0 rgb(0 0 0 / 0.12);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
+}
+
+.dark {
+  --color-surface: #202124;
+  --color-surface-sunken: #17181a;
+  --color-surface-sidebar: #171717;
+  --color-surface-elevated: #292a2d;
+  --color-surface-hover: #35363a;
+  --color-subtle: #3c4043;
+  --color-ink: #e8eaed;
+  --color-ink-muted: #9aa0a6;
+
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.24);
+  --shadow-card-hover: 0 2px 6px 2px rgb(0 0 0 / 0.32), 0 1px 2px 0 rgb(0 0 0 / 0.28);
+  --shadow-overlay: 0 8px 24px 4px rgb(0 0 0 / 0.5), 0 2px 6px 0 rgb(0 0 0 / 0.4);
+}
+
+/* Settings → Personalization → UI Style. Every component themes off these
+   same semantic tokens (bg-surface, shadow-card, rounded-card, font-sans,
+   accent-*, etc.), so redefining them here reskins the whole app without
+   touching component markup. `.rounded-full`/`.border-subtle` get direct
+   overrides too since those are raw Tailwind utilities, not theme tokens. */
+
+/* Retro — a glossy, saturated early-2000s "Web 2.0" skin: violet accent,
+   bubblier corners, colorful glow shadows, and a gloss sheen on filled
+   accent buttons/badges. */
+[data-ui-style="retro"] {
+  --color-accent-blue: #6a5cff;
+  --color-accent-blue-dark: #4b3df0;
+  --color-accent-red: #ff4d6d;
+  --color-accent-yellow: #ffc93f;
+  --color-accent-green: #00c896;
+
+  --color-surface-sidebar: #f5f3ff;
+  --color-surface-hover: #efedff;
+  --color-subtle: #e1defc;
+  --color-ink: #201f3d;
+  --color-ink-muted: #6e6c94;
+
+  --radius-card: 1.35rem;
+
+  --shadow-card: 0 2px 8px rgb(106 92 255 / 0.16), 0 1px 3px rgb(0 0 0 / 0.06);
+  --shadow-card-hover: 0 6px 18px rgb(106 92 255 / 0.28), 0 2px 6px rgb(0 0 0 / 0.1);
+  --shadow-overlay: 0 14px 34px rgb(106 92 255 / 0.32), 0 4px 10px rgb(0 0 0 / 0.16);
+}
+[data-ui-style="retro"].dark {
+  --color-surface-sidebar: #211f38;
+  --color-surface-hover: #322f52;
+  --color-subtle: #3c3966;
+  --color-ink: #ece9ff;
+  --color-ink-muted: #a6a3d6;
+}
+/* Gloss sheen on any solid accent-filled element — primary CTAs, active
+   toggles, danger/success chips — layered on top of the existing bg-color
+   utility rather than replacing it. */
+[data-ui-style="retro"] .bg-accent-blue,
+[data-ui-style="retro"] .bg-accent-red,
+[data-ui-style="retro"] .bg-accent-green {
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.4),
+    rgb(255 255 255 / 0.05) 45%,
+    transparent 55%
+  );
+}
+
+/* Classic — a flat-gray, square-cornered, beveled skin evoking Windows
+   2000/XP's native Luna/Classic controls. */
+[data-ui-style="classic"] {
+  --font-sans: "Tahoma", "Segoe UI", Geneva, Verdana, sans-serif;
+
+  --color-accent-blue: #0a246a;
+  --color-accent-blue-dark: #051a4d;
+  --color-accent-red: #aa0000;
+  --color-accent-yellow: #808000;
+  --color-accent-green: #008000;
+
+  --color-surface: #d4d0c8;
+  --color-surface-sunken: #008080;
+  --color-surface-sidebar: #d4d0c8;
+  --color-surface-elevated: #ece9d8;
+  --color-surface-hover: #c0c0c0;
+  --color-subtle: #808080;
+  --color-ink: #000000;
+  --color-ink-muted: #444444;
+
+  --radius-card: 2px;
+
+  --shadow-card:
+    inset 1px 1px 0 rgb(255 255 255 / 0.7),
+    inset -1px -1px 0 rgb(0 0 0 / 0.35),
+    1px 1px 0 rgb(0 0 0 / 0.15);
+  --shadow-card-hover:
+    inset 1px 1px 0 rgb(255 255 255 / 0.5),
+    inset -1px -1px 0 rgb(0 0 0 / 0.45),
+    1px 1px 0 rgb(0 0 0 / 0.2);
+  --shadow-overlay: 2px 2px 0 rgb(0 0 0 / 0.4);
+}
+[data-ui-style="classic"].dark {
+  --color-surface: #3c3c3c;
+  --color-surface-sunken: #142020;
+  --color-surface-sidebar: #2d2d30;
+  --color-surface-elevated: #454545;
+  --color-surface-hover: #505050;
+  --color-subtle: #1a1a1a;
+  --color-ink: #e8e8e8;
+  --color-ink-muted: #aaaaaa;
+  --color-accent-blue: #3a6ea5;
+  --color-accent-blue-dark: #2a5480;
+}
+[data-ui-style="classic"] .rounded-full,
+[data-ui-style="classic"] .rounded-card {
+  border-radius: 2px;
+}
+[data-ui-style="classic"] .border-subtle {
+  border-color: var(--color-subtle);
+  box-shadow:
+    inset 1px 1px 0 rgb(0 0 0 / 0.25),
+    inset -1px -1px 0 rgb(255 255 255 / 0.6);
+}
+/* Signature Windows 2000 navy title bar — kept distinct from the sidebar's
+   flat gray panel, which shares --color-surface-sidebar with it. */
+[data-ui-style="classic"] .app-titlebar {
+  background: linear-gradient(180deg, #0a246a, #3a6ea5 65%, #a6caf0);
+  border-bottom: 1px solid #051a4d;
+}
+[data-ui-style="classic"] .app-titlebar,
+[data-ui-style="classic"] .app-titlebar button {
+  color: #ffffff;
+}
+[data-ui-style="classic"] .app-titlebar button:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+
+/* Settings → Personalization → "Let background show through the whole UI".
+   Turns the same surface tokens every component already themes off of
+   (bg-surface, bg-surface-sidebar, etc.) translucent, so the active
+   background animation shows through the sidebar, title bar, and cards
+   everywhere — not just the gaps in the main content grid. Only toggled on
+   when a background animation is actually running (see stores/settings.ts). */
+/* --color-surface-sunken is deliberately left alone: it's the base "sky"
+   color painted on <body>, behind everything else including BackgroundLayer
+   itself for animation modes that don't fully cover the viewport (e.g.
+   snowfall) — making it translucent would expose the webview's blank
+   default canvas instead of the intended backdrop. */
+.immersive-bg {
+  --color-surface: rgb(255 255 255 / 0.78);
+  --color-surface-sidebar: rgb(248 249 250 / 0.55);
+  --color-surface-elevated: rgb(255 255 255 / 0.88);
+  --color-surface-hover: rgb(241 243 244 / 0.7);
+}
+.dark.immersive-bg,
+.immersive-bg.dark {
+  --color-surface: rgb(32 33 36 / 0.72);
+  --color-surface-sidebar: rgb(23 23 23 / 0.5);
+  --color-surface-elevated: rgb(41 42 45 / 0.85);
+  --color-surface-hover: rgb(53 54 58 / 0.65);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-surface-sunken);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  transition: background-color 0.25s var(--ease-standard), color 0.25s var(--ease-standard);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent-blue) 30%, transparent);
+}
+
+.material-symbols-rounded {
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
+}
+
+.dialog-overlay {
+  animation: overlay-out 0.15s var(--ease-standard) forwards;
+}
+.dialog-overlay[data-state="open"] {
+  animation: overlay-in 0.18s var(--ease-standard) forwards;
+}
+.dialog-content {
+  animation: content-out 0.15s var(--ease-standard) forwards;
+}
+.dialog-content[data-state="open"] {
+  animation: content-in 0.2s var(--ease-emphasized) forwards;
+}
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes content-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+}
+
+/* Settings → Personalization → Reduce motion. Collapses CSS
+   transitions/keyframe animations to effectively nothing; JS-driven
+   ("motion/react") animations are separately reduced via the app-wide
+   <MotionConfig reducedMotion> in App.tsx. */
+.reduce-motion,
+.reduce-motion * {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+@keyframes progress-shimmer {
+  0% {
+    background-position: -150% 0;
+  }
+  100% {
+    background-position: 150% 0;
+  }
+}
+.progress-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgb(255 255 255 / 0.4) 50%,
+    transparent 65%
+  );
+  background-size: 250% 100%;
+  animation: progress-shimmer 1.6s linear infinite;
+}
+
+/* Opacity-only: Radix's popper positioning sets its own `transform` on this
+   element (to place it relative to the trigger), so an animation that also
+   touches `transform` — like the dialog's content-in/content-out — would
+   clobber that positioning once animation-fill-mode: forwards locks in the
+   last keyframe's value. */
+@keyframes select-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes select-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.select-content[data-state="open"] {
+  animation: select-in 0.12s var(--ease-standard) forwards;
+}
+.select-content[data-state="closed"] {
+  animation: select-out 0.1s var(--ease-standard) forwards;
+}
+
+/* XMB background — each ribbon is a `repeat-x` background image (see
+   BackgroundLayer.tsx) scrolled via background-position so it always fills
+   the full window width instead of being capped by a fixed number of
+   DOM-rendered tile copies. -560px must match BackgroundLayer's TILE_WIDTH. */
+@keyframes xmb-scroll {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: -560px;
+  }
+}
+.xmb-ribbon-scroll {
+  animation-name: xmb-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

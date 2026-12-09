@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TrenchBroomGameConfig" format=3]
+
+[ext_resource type="Resource" path="res://map_config/entities/tag_trigger.tres" id="1_0w7uy"]
+[ext_resource type="Resource" path="res://map_config/entities/tag_clip.tres" id="2_ajusf"]
+[ext_resource type="Resource" path="res://map_config/entities/tag_skip.tres" id="3_gua34"]
+[ext_resource type="Resource" path="res://map_config/entities/tag_origin.tres" id="4_cohfx"]
+[ext_resource type="Resource" path="res://map_config/movementplus_fgd.tres" id="5_6flpe"]
+[ext_resource type="Texture2D" path="res://icon.svg" id="6_4hu72"]
+[ext_resource type="Script" path="res://addons/func_godot/src/trenchbroom/trenchbroom_game_config.gd" id="7_t1o24"]
+
+[resource]
+script = ExtResource("7_t1o24")
+game_name = "MovementPlus"
+icon = ExtResource("6_4hu72")
+fgd_file = ExtResource("5_6flpe")
+entity_scale = "1"
+brush_tags = Array[Resource]([ExtResource("1_0w7uy")])
+brushface_tags = Array[Resource]([ExtResource("2_ajusf"), ExtResource("3_gua34"), ExtResource("4_cohfx")])
