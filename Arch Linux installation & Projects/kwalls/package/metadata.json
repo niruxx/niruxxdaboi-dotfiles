@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "kwalls contributors"
+            }
+        ],
+        "Description": "Play local video and animated GIF wallpapers",
+        "Id": "com.kwalls.wallpaper",
+        "License": "MIT",
+        "Name": "kwalls",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

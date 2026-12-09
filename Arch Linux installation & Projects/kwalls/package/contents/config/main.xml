@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg>
+    <group name="General">
+        <entry name="MediaUrl" type="String">
+            <label>Local video or GIF file</label>
+            <default></default>
+        </entry>
+        <entry name="MediaFolder" type="String">
+            <label>Media preview folder</label>
+            <default></default>
+        </entry>
+        <entry name="FillMode" type="Int">
+            <label>Wallpaper display mode</label>
+            <default>0</default>
+        </entry>
+    </group>
+</kcfg>
