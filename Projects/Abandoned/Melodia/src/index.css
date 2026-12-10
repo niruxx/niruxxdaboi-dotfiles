@@ -1,0 +1,508 @@
+@import "tailwindcss";
+
+@theme {
+  --color-black: #000000;
+  --color-base: #121212;
+  --color-surface: #181818;
+  --color-surface-2: #242424;
+  --color-surface-3: #2f2f2f;
+  --color-border: #2a2a2a;
+  --color-fg: #ffffff;
+  --color-muted: #a7a7a7;
+  --color-accent: #7c5cff;
+  --color-accent-2: #ec4899;
+}
+
+/* Registered so they can be *transitioned* — an unregistered custom property
+   would snap between values instead of animating. Set at runtime from the
+   current track's album art by `src/store/themeStore.ts`; these initial
+   values are the static brand accents used before any art is analyzed. */
+@property --accent-dynamic-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7c5cff;
+}
+@property --accent-dynamic-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ec4899;
+}
+
+:root {
+  transition:
+    --accent-dynamic-1 700ms ease,
+    --accent-dynamic-2 700ms ease;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-base text-fg antialiased;
+  font-family:
+    "Inter Variable",
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  font-feature-settings: "cv11", "ss01";
+}
+
+* {
+  scrollbar-color: var(--color-surface-3) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #34343f;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.gradient-text {
+  background-image: linear-gradient(135deg, var(--color-accent), var(--color-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Brand mark only (logo) — interactive chrome uses the flat bg-accent utility instead. */
+.brand-mark {
+  background-image: linear-gradient(135deg, var(--color-accent), var(--color-accent-2));
+}
+
+.pill {
+  border-radius: 9999px;
+}
+
+/* ---------------------------------------------------------------- *
+ * Ambient background
+ *
+ * Tinted from `--accent-dynamic-*`, so the wash drifts with the album
+ * art the same way the visualiser does, and from the theme's own
+ * surfaces so it reads correctly on light palettes too.
+ *
+ * `--gradient-strength` is written by `src/store/uiThemeStore.ts`:
+ * 0 disables the effect entirely, and light themes are scaled down
+ * because saturated colour reads far heavier over a pale surface.
+ * ---------------------------------------------------------------- */
+
+@property --gradient-strength {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+/* The wash itself. Worn by the content panel always, and by the sidebar too
+   when the theme setting extends it.
+
+   Written as one shared rule rather than a `--wash` custom property on :root,
+   because a var() nested inside a custom property is substituted where that
+   property is *declared* — so `--wash-scale` set further down the tree would
+   have been silently ignored. Here it's read by a regular property on the
+   element that paints, which is what makes the sidebar's weaker copy work. */
+.app-backdrop,
+.chrome-wash {
+  background-image:
+    radial-gradient(
+      118% 78% at 8% -8%,
+      color-mix(
+        in srgb,
+        var(--accent-dynamic-1) calc(26% * var(--gradient-strength) * var(--wash-scale, 1)),
+        transparent
+      ),
+      transparent 62%
+    ),
+    radial-gradient(
+      96% 68% at 104% 4%,
+      color-mix(
+        in srgb,
+        var(--accent-dynamic-2) calc(20% * var(--gradient-strength) * var(--wash-scale, 1)),
+        transparent
+      ),
+      transparent 58%
+    ),
+    radial-gradient(
+      140% 90% at 50% 118%,
+      color-mix(
+        in srgb,
+        var(--accent-dynamic-1) calc(12% * var(--gradient-strength) * var(--wash-scale, 1)),
+        transparent
+      ),
+      transparent 70%
+    );
+  /* Matches the accent transition so the wash cross-fades between tracks
+     instead of snapping. */
+  transition: background-image 700ms ease;
+}
+
+.app-backdrop {
+  position: relative;
+  background-color: var(--color-base);
+}
+
+/* With the artwork wallpaper on, the content panel stops being opaque so the
+   picture behind it reads through. Declared after `.app-backdrop` so it wins
+   on source order — both are single-class selectors. The gradients and the
+   legibility scrim are untouched: they layer over the artwork just as they do
+   over the flat colour. */
+.app-backdrop--sheer {
+  background-color: color-mix(in srgb, var(--color-base) 76%, transparent);
+}
+
+/* A soft top-down darkening keeps text legible where the wash is strongest. */
+.app-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-base) 35%, transparent),
+    transparent 28%
+  );
+}
+
+/* Sidebar and player chrome: a barely-there vertical lift so the flat
+   panels read as surfaces rather than cut-outs. */
+.chrome-panel {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-fg) calc(4% * var(--gradient-strength)), transparent),
+    transparent 45%
+  );
+}
+
+/* The sidebar's opt-in alternative to `.chrome-panel`: the content panel's
+   album-art wash (declared above), carried across so the two read as one
+   surface.
+
+   Held back to two thirds because the sidebar is a narrow column of dense text
+   over a darker base, where the alphas that read as a hint across the content
+   panel read as a stain. Only `background-image` is painted, so the sidebar
+   keeps its own `bg-black` and the panels stay distinguishable. */
+.chrome-wash {
+  --wash-scale: 0.66;
+}
+
+.chrome-bar {
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--accent-dynamic-1) calc(7% * var(--gradient-strength)), transparent),
+    transparent 70%
+  );
+}
+
+/* The title bar's opt-in tint: `.chrome-bar` mirrored, so the accent bleeds
+   down from the top of the window the way it bleeds up from the bottom.
+   Deliberately not `.chrome-wash` — those radial gradients are sized for tall
+   panels and collapse into a lopsided smudge across a 32px strip. A little
+   stronger than the player bar because there is less of it to notice. */
+.chrome-bar-top {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--accent-dynamic-1) calc(11% * var(--gradient-strength)), transparent),
+    transparent 85%
+  );
+}
+
+/* ---------------------------------------------------------------- *
+ * Keyframes
+ * ---------------------------------------------------------------- */
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* The "this track is playing" bars. Each bar sets its own animation-delay
+   so they ripple instead of pulsing in lockstep. */
+@keyframes eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes marquee {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
+  88%,
+  100% {
+    transform: translateX(var(--marquee-shift, 0px));
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ambient-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -3%, 0) scale(1.08);
+  }
+}
+
+/* ---------------------------------------------------------------- *
+ * Skeletons
+ * ---------------------------------------------------------------- */
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface-2);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-surface-3) 85%, white 15%),
+    transparent
+  );
+  animation: shimmer 1.6s infinite;
+}
+
+/* ---------------------------------------------------------------- *
+ * Playing indicator
+ * ---------------------------------------------------------------- */
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-bar 900ms ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------- *
+ * Ambient album-art backdrop
+ * ---------------------------------------------------------------- */
+
+.ambient-drift {
+  animation: ambient-drift 18s ease-in-out infinite;
+}
+
+/* ---------------------------------------------------------------- *
+ * Range inputs (scrubber + volume)
+ *
+ * `--fill-pct` is set inline by the component so the played portion is
+ * tinted without needing a second overlay element.
+ * ---------------------------------------------------------------- */
+
+input[type="range"].tb-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].tb-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--accent-dynamic-1) 0%,
+    var(--accent-dynamic-1) var(--fill-pct, 0%),
+    var(--color-surface-3) var(--fill-pct, 0%),
+    var(--color-surface-3) 100%
+  );
+}
+
+input[type="range"].tb-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  width: 12px;
+  margin-top: -4px;
+  border-radius: 9999px;
+  background: var(--color-fg);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+
+input[type="range"].tb-range:hover::-webkit-slider-thumb,
+input[type="range"].tb-range:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+/* Reveal-on-hover suits a scrubber, where the fill already shows the value.
+   On a control like the EQ the thumb *is* the readout, so keep it visible. */
+input[type="range"].tb-range-always::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+input[type="range"].tb-range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+input[type="range"].tb-range:disabled {
+  cursor: default;
+}
+input[type="range"].tb-range:disabled::-webkit-slider-thumb {
+  opacity: 0;
+}
+
+/* A row sliding into a list it wasn't in a moment ago — currently the sidebar
+   entry for a playlist you just created. The accent tint decays to nothing, so
+   the row ends up styled exactly like its neighbours and needs no cleanup
+   beyond dropping the class.
+
+   Deliberately a CSS animation rather than a Framer one: the reduced-motion
+   block below then covers it for free. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    background-color: color-mix(in srgb, var(--color-accent) 32%, transparent);
+  }
+  55% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+.arrive {
+  animation: arrive 1.5s ease-out;
+  border-radius: 0.375rem;
+}
+
+/* ---------------------------------------------------------------- *
+ * Accessibility
+ * ---------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The desktop shell keeps navigation quiet and gives artwork room to breathe. */
+.section-label {
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.sidebar { border-radius: 18px; }
+.content-panel { background-color: var(--color-base); }
+.source-switcher {
+  display: flex;
+  flex-shrink: 0;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 75%, transparent);
+}
+.source-switcher button {
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background-color .15s, color .15s;
+}
+.source-switcher button:hover { color: var(--color-fg); }
+.source-switcher .source-active {
+  background: var(--color-surface-3);
+  color: var(--color-fg);
+  box-shadow: 0 2px 6px #0002;
+}
+.search-form { max-width: 460px; }
+.home-page { max-width: 1600px; margin-inline: auto; }
+.home-shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.home-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-surface) 65%, transparent);
+  transition: background-color .2s, border-color .2s;
+}
+.home-shortcut:hover {
+  background: var(--color-surface-2);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+}
+.shortcut-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+.player-dock { margin: 12px; border-radius: 18px; box-shadow: 0 8px 30px #0003; overflow: hidden; }
+.player-layout { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(260px, 1.35fr) minmax(240px, 1fr); }
+.player-tools button { flex-shrink: 0; }
+:where(button, a, input):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+@media (max-width: 1100px) {
+  .sidebar { width: 216px; }
+  .topbar { padding-inline: 20px; }
+  .search-form { order: 3; flex-basis: 100%; max-width: none; }
+  .source-switcher { margin-left: auto; }
+  .home-shortcut { padding: 12px; gap: 8px; }
+  .home-shortcut > svg { display: none; }
+  .shortcut-icon { width: 32px; height: 32px; }
+  .player-layout { grid-template-columns: minmax(150px, 1fr) minmax(240px, 1.3fr) minmax(210px, 1fr); }
+}
+@media (max-width: 760px) {
+  .workspace { gap: 6px; padding-inline: 6px; }
+  .sidebar { width: 180px; }
+  .home-shortcuts { grid-template-columns: 1fr; }
+  .player-layout { grid-template-columns: 1fr 1.4fr; }
+  .player-tools { grid-column: 1 / -1; justify-content: center; }
+}
