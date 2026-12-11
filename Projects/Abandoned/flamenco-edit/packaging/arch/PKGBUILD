@@ -1,0 +1,25 @@
+# Maintainer: niruxxdaboi
+# Builds from this checkout: cd packaging/arch && makepkg -si
+pkgname=flamenco-edit
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='A Material 3 Expressive text editor for Flamenco Shell'
+arch=('x86_64' 'aarch64')
+url='https://github.com/niruxx/flamenco-edit'
+license=('unknown' 'Apache-2.0' 'OFL-1.1')  # the app: none chosen yet; Material Symbols: Apache-2.0; Google Sans: OFL-1.1
+depends=('qt6-base' 'qt6-declarative' 'syntax-highlighting' 'hicolor-icon-theme')
+makedepends=('cmake')
+optdepends=(
+    'flamenco-shell: theme, palettes and fonts that match the shell'
+    'flamenco-files: "Show in Files"'
+    'matugen: colors from the wallpaper'
+)
+
+build() {
+    cmake -B build -S "$startdir/../.." -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}

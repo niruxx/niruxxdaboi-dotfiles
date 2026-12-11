@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-label="Flamenco Files: a Material 3 Expressive file manager for Flamenco Shell">
+<title>Flamenco Files: a Material 3 Expressive file manager for Flamenco Shell</title>
+<defs>
+<linearGradient id="badge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d73"/><stop offset="1" stop-color="#ffb867"/></linearGradient>
+<radialGradient id="blob0" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff5d73" stop-opacity="0.38"/><stop offset="1" stop-color="#ff5d73" stop-opacity="0"/></radialGradient>
+<radialGradient id="blob1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffb867" stop-opacity="0.38"/><stop offset="1" stop-color="#ffb867" stop-opacity="0"/></radialGradient>
+<radialGradient id="blob2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e98aa8" stop-opacity="0.38"/><stop offset="1" stop-color="#e98aa8" stop-opacity="0"/></radialGradient>
+<clipPath id="card"><rect width="1280" height="440" rx="32"/></clipPath>
+<clipPath id="win"><rect x="660" y="52" width="568" height="336" rx="22"/></clipPath>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000" flood-opacity="0.35"/></filter>
+</defs>
+<g clip-path="url(#card)">
+<rect width="1280" height="440" fill="#140f10"/>
+<circle cx="1060" cy="30" r="360" fill="url(#blob0)"/><circle cx="150" cy="440" r="320" fill="url(#blob1)"/><circle cx="600" cy="-40" r="240" fill="url(#blob2)"/>
+</g>
+<rect x="0.5" y="0.5" width="1279" height="439" rx="32" fill="none" stroke="#46343a"/>
+<g transform="translate(64 70)">
+<rect width="92" height="92" rx="26" fill="url(#badge)"/>
+<path d="M22 30a6 6 0 0 1 6-6h13l6 6h18a6 6 0 0 1 6 6v4H22z" fill="#2a0910" opacity=".55"/>
+<path d="M20 42a6 6 0 0 1 6-6h44a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6z" fill="#2a0910"/>
+</g>
+<text x="64" y="236" font-family="'Google Sans Flex', 'Google Sans', Inter, Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" fill="#f5e9e7" letter-spacing="-1.5">Flamenco Files</text>
+<text x="66" y="276" font-family="'Google Sans Flex', 'Google Sans', Inter, Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#b9a3a2">A Material 3 Expressive file manager that</text>
+<text x="66" y="306" font-family="'Google Sans Flex', 'Google Sans', Inter, Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#b9a3a2">follows Flamenco Shell’s theme, live.</text>
+<rect x="64.0" y="340" width="56.4" height="34" rx="17" fill="#ff5d73"/>
+<text x="92.2" y="362" text-anchor="middle" font-family="'Google Sans Flex', 'Google Sans', Inter, Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#2a0910">Qt 6</text>
+<rect x="129.4" y="340" width="56.4" height="34" rx="17" fill="#34272a"/>
+<text x="157.6" y="362" text-anchor="middle" font-family="'Google Sans Flex', 'Google Sans', Inter, Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#f5e9e7">niri</text>
+<rect x="194.8" y="340" width="90.8" height="34" rx="17" fill="#34272a"/>
+<text x="240.2" y="362" text-anchor="middle" font-family="'Google Sans Flex', 'Google Sans', Inter, Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#f5e9e7">Hyprland</text>
+<rect x="294.6" y="340" width="47.8" height="34" rx="17" fill="#34272a"/>
+<text x="318.5" y="362" text-anchor="middle" font-family="'Google Sans Flex', 'Google Sans', Inter, Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#f5e9e7">KDE</text>
+<rect x="351.4" y="340" width="65.0" height="34" rx="17" fill="#34272a"/>
+<text x="383.9" y="362" text-anchor="middle" font-family="'Google Sans Flex', 'Google Sans', Inter, Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#f5e9e7">GNOME</text>
+<g filter="url(#soft)">
+<rect x="660" y="52" width="568" height="336" rx="22" fill="#140f10" stroke="#46343a"/>
+</g>
+<g clip-path="url(#win)">
+<rect x="676" y="64" width="20" height="20" rx="7" fill="#ff5d73"/>
+<rect x="703" y="70" width="36" height="8" rx="4" fill="#f5e9e7" opacity=".85"/>
+<rect x="806" y="62" width="112" height="24" rx="12" fill="#281e20" stroke="#46343a"/>
+<rect x="822" y="70" width="10" height="8" rx="2" fill="#ff5d73"/><rect x="838" y="71" width="52" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="926" y="71" width="40" height="6" rx="3" fill="#b9a3a2" opacity=".6"/>
+<circle cx="1168" cy="74" r="5" fill="#b9a3a2" opacity="0.6"/>
+<circle cx="1188" cy="74" r="5" fill="#b9a3a2" opacity="0.6"/>
+<circle cx="1208" cy="74" r="5" fill="#ff5d73" opacity="0.9"/>
+<rect x="672" y="98" width="62" height="24" rx="10" fill="#ff5d73" opacity=".28"/>
+<rect x="684" y="107" width="34" height="6" rx="3" fill="#f5e9e7" opacity=".8"/>
+<rect x="676" y="136" width="30" height="5" rx="2.5" fill="#ff5d73"/>
+<rect x="670" y="148" width="124" height="24" rx="12" fill="#ff5d73"/>
+<rect x="684" y="156" width="8" height="8" rx="2" fill="#2a0910"/><rect x="700" y="157" width="44" height="6" rx="3" fill="#2a0910"/>
+<rect x="684" y="185" width="8" height="8" rx="2" fill="#b9a3a2"/><rect x="700" y="186" width="40" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="684" y="209" width="8" height="8" rx="2" fill="#b9a3a2"/><rect x="700" y="210" width="53" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="684" y="233" width="8" height="8" rx="2" fill="#b9a3a2"/><rect x="700" y="234" width="66" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="684" y="257" width="8" height="8" rx="2" fill="#b9a3a2"/><rect x="700" y="258" width="49" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="684" y="281" width="8" height="8" rx="2" fill="#b9a3a2"/><rect x="700" y="282" width="62" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="676" y="310" width="30" height="5" rx="2.5" fill="#ff5d73"/>
+<rect x="684" y="326" width="64" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="700" y="338" width="80" height="4" rx="2" fill="#34272a"/><rect x="700" y="338" width="24" height="4" rx="2" fill="#ff5d73"/>
+<rect x="806" y="96" width="414" height="284" rx="20" fill="#1d1617"/>
+<rect x="864" y="108" width="248" height="22" rx="11" fill="#281e20"/>
+<rect x="872" y="115" width="38" height="8" rx="4" fill="#f5e9e7" opacity=".6"/><rect x="920" y="112" width="74" height="14" rx="7" fill="#ff5d73"/>
+<circle cx="822" cy="119" r="4" fill="#b9a3a2" opacity=".7"/>
+<circle cx="838" cy="119" r="4" fill="#b9a3a2" opacity=".7"/>
+<circle cx="852" cy="119" r="4" fill="#b9a3a2" opacity=".7"/>
+<rect x="1150" y="108" width="52" height="22" rx="11" fill="#34272a"/><rect x="1152" y="110" width="24" height="18" rx="9" fill="#ff5d73"/>
+<rect x="826.0" y="146.0" width="22.0" height="12.0" rx="5.2" fill="#a3394b"/><rect x="826.0" y="150.0" width="50.0" height="36.0" rx="6.5" fill="#a3394b"/><rect x="826.0" y="155.6" width="50.0" height="30.4" rx="6.5" fill="#ff5d73"/>
+<rect x="833" y="200" width="36" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="896" y="136" width="66" height="88" rx="16" fill="#ff5d73" opacity=".22"/>
+<circle cx="903" cy="143" r="7" fill="#ff5d73"/><path d="M900 143l2 2 4-4" stroke="#2a0910" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<rect x="904.0" y="146.0" width="22.0" height="12.0" rx="5.2" fill="#a3394b"/><rect x="904.0" y="150.0" width="50.0" height="36.0" rx="6.5" fill="#a3394b"/><rect x="904.0" y="155.6" width="50.0" height="30.4" rx="6.5" fill="#ff5d73"/>
+<rect x="911" y="200" width="36" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="982.0" y="146.0" width="22.0" height="12.0" rx="5.2" fill="#a3394b"/><rect x="982.0" y="150.0" width="50.0" height="36.0" rx="6.5" fill="#a3394b"/><rect x="982.0" y="155.6" width="50.0" height="30.4" rx="6.5" fill="#ff5d73"/>
+<rect x="989" y="200" width="36" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="1060.0" y="146.0" width="22.0" height="12.0" rx="5.2" fill="#a3394b"/><rect x="1060.0" y="150.0" width="50.0" height="36.0" rx="6.5" fill="#a3394b"/><rect x="1060.0" y="155.6" width="50.0" height="30.4" rx="6.5" fill="#ff5d73"/>
+<rect x="1067" y="200" width="36" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="1138.0" y="146.0" width="22.0" height="12.0" rx="5.2" fill="#a3394b"/><rect x="1138.0" y="150.0" width="50.0" height="36.0" rx="6.5" fill="#a3394b"/><rect x="1138.0" y="155.6" width="50.0" height="30.4" rx="6.5" fill="#ff5d73"/>
+<rect x="1145" y="200" width="36" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="826.0" y="252.0" width="22.0" height="12.0" rx="5.2" fill="#a3394b"/><rect x="826.0" y="256.0" width="50.0" height="36.0" rx="6.5" fill="#a3394b"/><rect x="826.0" y="261.6" width="50.0" height="30.4" rx="6.5" fill="#ff5d73"/>
+<rect x="833" y="306" width="36" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="904" y="252" width="50" height="40" rx="8" fill="url(#badge)" opacity=".85"/>
+<circle cx="940" cy="263" r="5" fill="#140f10" opacity=".6"/><path d="M904 286l14-14 10 10 8-6 18 16H904z" fill="#140f10" opacity=".35"/>
+<rect x="911" y="306" width="36" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="988" y="250" width="38" height="46" rx="10" fill="#e98aa8" opacity=".22"/>
+<rect x="998" y="262" width="18" height="12" rx="3" fill="#e98aa8"/>
+<rect x="995" y="282" width="24" height="8" rx="4" fill="#e98aa8"/>
+<rect x="989" y="306" width="36" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="1066" y="250" width="38" height="46" rx="10" fill="#ffb867" opacity=".22"/>
+<rect x="1076" y="262" width="18" height="12" rx="3" fill="#ffb867"/>
+<rect x="1073" y="282" width="24" height="8" rx="4" fill="#ffb867"/>
+<rect x="1067" y="306" width="36" height="6" rx="3" fill="#f5e9e7" opacity=".7"/>
+<rect x="822" y="362" width="60" height="5" rx="2.5" fill="#b9a3a2" opacity=".6"/>
+<rect x="1120" y="362" width="44" height="4" rx="2" fill="#ff5d73"/><rect x="1168" y="362" width="34" height="4" rx="2" fill="#34272a"/>
+</g>
+</svg>

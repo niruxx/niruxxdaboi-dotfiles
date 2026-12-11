@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Edit
+GenericName=Text Editor
+Comment=Edit text and code, in Flamenco Shell's style
+Exec=flamenco-edit %U
+Icon=flamenco-edit
+Terminal=false
+StartupWMClass=flamenco-edit
+Categories=Qt;Utility;TextEditor;Development;
+MimeType=text/plain;text/markdown;text/x-readme;application/x-shellscript;text/x-python;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/x-rust;text/x-go;text/javascript;application/javascript;application/json;application/x-yaml;application/toml;text/x-qml;text/css;text/html;application/xml;text/x-cmake;text/x-makefile;text/x-log;
+Keywords=text;editor;code;notepad;plain;flamenco;
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=flamenco-edit --new-window

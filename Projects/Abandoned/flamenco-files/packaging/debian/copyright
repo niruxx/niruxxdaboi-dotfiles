@@ -1,0 +1,18 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: flamenco-files
+Source: https://github.com/niruxx/flamenco-files
+
+Files: *
+Copyright: niruxxdaboi
+License: unknown
+ No license has been chosen yet.
+
+Files: data/fonts/MaterialSymbolsRounded.ttf
+Copyright: Google LLC
+License: Apache-2.0
+ On Debian systems, the full text is in /usr/share/common-licenses/Apache-2.0.
+
+Files: data/fonts/GoogleSans*.ttf
+Copyright: Google LLC
+License: OFL-1.1
+ See data/fonts/GoogleSansFlex-OFL.txt.

@@ -1,0 +1,27 @@
+# Maintainer: niruxxdaboi
+# Builds from this checkout: packaging/build-packages.sh arch (or makepkg -f in this folder)
+pkgname=flamenco-files
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='A Material 3 Expressive file manager for Flamenco Shell'
+arch=('x86_64' 'aarch64')
+url='https://github.com/niruxx/flamenco-files'
+license=('unknown' 'Apache-2.0' 'OFL-1.1')  # the app: none chosen yet; Material Symbols: Apache-2.0; Google Sans: OFL-1.1
+depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-imageformats' 'libarchive' 'util-linux' 'hicolor-icon-theme')
+makedepends=('cmake')
+optdepends=(
+    'flamenco-shell: the desktop shell whose theme Files follows live'
+    'matugen: colors from the wallpaper'
+    'udisks2: mount, unmount and eject drives'
+    'ffmpegthumbnailer: video thumbnails'
+    'poppler: PDF thumbnails'
+)
+
+build() {
+    cmake -B build -S "$startdir/../.." -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}
