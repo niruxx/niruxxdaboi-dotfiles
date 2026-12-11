@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contacts — SyncMark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="workspace.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div id="app-shell" hidden data-page-feature="contacts">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand" href="index.html">
+          <span class="material-symbols-outlined brand-icon">bookmarks</span>
+          <h1>SyncMark</h1>
+        </a>
+        <nav class="nav">
+          <a href="index.html" data-feature="bookmarks">Bookmarks</a>
+          <a href="contacts.html" data-feature="contacts" class="active">Contacts</a>
+          <a href="calendar.html" data-feature="calendar">Calendar</a>
+          <a href="files.html" data-feature="files">Files</a>
+          <a href="passwords.html" data-feature="passwords">Passwords</a>
+          <a href="settings.html">Settings</a>
+        </nav>
+      </div>
+
+      <div class="topbar-search">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input type="search" id="search-input" placeholder="Search name, company, title, phone, email, tags…" />
+      </div>
+
+      <div class="topbar-actions">
+        <button id="add-contact-btn" class="button">
+          <span class="material-symbols-outlined">person_add</span>
+          Add contact
+        </button>
+        <div class="account-menu">
+          <button type="button" class="account-btn" id="account-menu-trigger" aria-haspopup="true" aria-expanded="false">
+            <span class="account-icon material-symbols-outlined">person</span>
+            <span id="account-username">Account</span>
+            <span class="material-symbols-outlined account-caret">expand_more</span>
+          </button>
+          <div class="account-dropdown" id="account-dropdown">
+            <a href="settings.html?tab=account" class="account-dropdown-item">
+              <span class="material-symbols-outlined">manage_accounts</span>
+              Account settings
+            </a>
+            <button type="button" class="account-dropdown-item danger" id="account-sign-out-btn">
+              <span class="material-symbols-outlined">logout</span>
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>Contacts</h2>
+        </div>
+        <ul id="contact-filter-list">
+          <li><button class="folder-btn active" id="all-contacts-btn" data-filter="all">
+            <span class="material-symbols-outlined">contacts</span>
+            <span class="folder-label">All contacts</span>
+          </button></li>
+          <li class="favorites-entry"><button class="folder-btn" id="favorites-btn" data-filter="favorites">
+            <span class="material-symbols-outlined">star</span>
+            <span class="folder-label">Favorites</span>
+          </button></li>
+        </ul>
+
+        <div class="sidebar-header">
+          <h2>Groups</h2>
+          <button id="manage-groups-btn" class="icon-btn" title="Manage groups">
+            <span class="material-symbols-outlined">settings</span>
+          </button>
+        </div>
+        <ul id="group-list"></ul>
+        <p class="folders-manage-empty" id="group-list-empty" hidden>Drag a contact here once you add a group.</p>
+      </aside>
+
+      <main class="content">
+        <div class="toolbar">
+          <select class="sort-select" id="sort-select" title="Sort">
+            <option value="name-asc">Name A–Z</option>
+            <option value="name-desc">Name Z–A</option>
+            <option value="created-desc">Newest first</option>
+            <option value="created-asc">Oldest first</option>
+          </select>
+          <label class="button secondary" for="import-contacts-file" data-overflow>
+            <span class="material-symbols-outlined">upload_file</span>
+            Import
+          </label>
+          <input type="file" id="import-contacts-file" accept=".vcf,.csv" hidden />
+          <a class="button secondary" href="/api/contacts/export" download data-overflow>
+            <span class="material-symbols-outlined">download</span>
+            Export .vcf
+          </a>
+          <a class="button secondary" href="/api/contacts/export?format=csv" download data-overflow>
+            <span class="material-symbols-outlined">download</span>
+            Export .csv
+          </a>
+          <button type="button" id="find-duplicates-btn" class="button secondary" data-overflow>
+            <span class="material-symbols-outlined">join</span>
+            Find duplicates
+          </button>
+          <span id="result-count"></span>
+        </div>
+
+        <div class="bulk-action-bar" id="bulk-action-bar" hidden>
+          <span id="bulk-selected-count"></span>
+          <button type="button" id="bulk-favorite-btn" class="secondary">
+            <span class="material-symbols-outlined">star</span>
+            Favorite
+          </button>
+          <button type="button" id="bulk-unfavorite-btn" class="secondary">
+            <span class="material-symbols-outlined">star_outline</span>
+            Unfavorite
+          </button>
+          <button type="button" id="bulk-export-btn" class="secondary">
+            <span class="material-symbols-outlined">download</span>
+            Export selected
+          </button>
+          <button type="button" id="bulk-delete-btn" class="danger">
+            <span class="material-symbols-outlined">delete</span>
+            Delete
+          </button>
+          <button type="button" id="bulk-clear-btn" class="secondary">Clear selection</button>
+        </div>
+
+        <table class="contact-table" id="contact-list">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="select-all-checkbox" title="Select all" /></th>
+              <th></th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Organization</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="contact-rows"></tbody>
+        </table>
+
+        <p id="empty-state" class="empty-state" hidden>No contacts yet — add one manually, import a .vcf or .csv file above, or set up CardDAV sync in Settings to bring them in from your phone.</p>
+      </main>
+    </div>
+
+    <!-- Read-only unified Contact Card -->
+    <div class="modal-backdrop" id="contact-card-modal">
+      <div class="modal contact-card-modal" role="dialog" aria-modal="true" aria-labelledby="contact-card-heading">
+        <div class="contact-card-header">
+          <div class="contact-card-avatar" id="contact-card-avatar"></div>
+          <div class="contact-card-heading-group">
+            <h2 id="contact-card-heading">Name</h2>
+            <p class="contact-card-subtitle" id="contact-card-subtitle"></p>
+          </div>
+          <button type="button" class="star-btn" id="contact-card-favorite-btn" title="Favorite">
+            <span class="material-symbols-outlined">star</span>
+          </button>
+        </div>
+        <div class="contact-card-tags" id="contact-card-tags"></div>
+        <div class="contact-card-body" id="contact-card-body"></div>
+        <div class="modal-actions">
+          <button type="button" id="contact-card-delete-btn" class="danger">Delete</button>
+          <span class="modal-actions-spacer"></span>
+          <button type="button" id="contact-card-close-btn" class="secondary">Close</button>
+          <button type="button" id="contact-card-edit-btn">Edit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add/edit form -->
+    <div class="modal-backdrop" id="contact-modal">
+      <div class="modal contact-modal contact-modal-scroll" role="dialog" aria-modal="true" aria-labelledby="contact-modal-heading">
+        <h2 id="contact-modal-heading">Add contact</h2>
+        <form id="contact-form">
+          <div class="avatar-editor contact-photo-editor">
+            <div class="avatar-preview" id="contact-photo-preview">
+              <span class="material-symbols-outlined">person</span>
+            </div>
+            <div class="avatar-actions">
+              <label class="button secondary" for="contact-photo-file">Upload photo</label>
+              <input type="file" id="contact-photo-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+              <button type="button" id="contact-photo-remove-btn" class="secondary" hidden>Remove</button>
+            </div>
+          </div>
+
+          <div class="contact-name-row">
+            <label>
+              First name
+              <input type="text" id="modal-first-name" />
+            </label>
+            <label>
+              Last name
+              <input type="text" id="modal-last-name" />
+            </label>
+          </div>
+
+          <div class="contact-name-row">
+            <label>
+              Organization
+              <input type="text" id="modal-organization" />
+            </label>
+            <label>
+              Job title
+              <input type="text" id="modal-title" />
+            </label>
+          </div>
+
+          <div class="contact-field-group">
+            <span class="contact-field-label">Tags</span>
+            <div class="tag-input-wrap">
+              <div class="tag-chips" id="tag-chips"></div>
+              <input type="text" id="tag-input" placeholder="Type a tag and press Enter" list="tag-suggestions" />
+              <datalist id="tag-suggestions"></datalist>
+            </div>
+          </div>
+
+          <div class="contact-field-group">
+            <span class="contact-field-label">Phone numbers</span>
+            <div id="phone-rows"></div>
+            <button type="button" id="add-phone-btn" class="secondary contact-add-row-btn">
+              <span class="material-symbols-outlined">add</span>
+              Add phone
+            </button>
+          </div>
+
+          <div class="contact-field-group">
+            <span class="contact-field-label">Emails</span>
+            <div id="email-rows"></div>
+            <button type="button" id="add-email-btn" class="secondary contact-add-row-btn">
+              <span class="material-symbols-outlined">add</span>
+              Add email
+            </button>
+          </div>
+
+          <div class="contact-field-group">
+            <span class="contact-field-label">Addresses</span>
+            <div id="address-rows"></div>
+            <button type="button" id="add-address-btn" class="secondary contact-add-row-btn">
+              <span class="material-symbols-outlined">add</span>
+              Add address
+            </button>
+          </div>
+
+          <div class="contact-field-group">
+            <span class="contact-field-label">Social profiles</span>
+            <div id="social-rows"></div>
+            <button type="button" id="add-social-btn" class="secondary contact-add-row-btn">
+              <span class="material-symbols-outlined">add</span>
+              Add profile
+            </button>
+          </div>
+
+          <div class="contact-field-group">
+            <span class="contact-field-label">Messaging apps</span>
+            <div id="messaging-rows"></div>
+            <button type="button" id="add-messaging-btn" class="secondary contact-add-row-btn">
+              <span class="material-symbols-outlined">add</span>
+              Add handle
+            </button>
+          </div>
+
+          <div class="contact-field-group">
+            <span class="contact-field-label">Key dates</span>
+            <div id="keydate-rows"></div>
+            <button type="button" id="add-keydate-btn" class="secondary contact-add-row-btn">
+              <span class="material-symbols-outlined">add</span>
+              Add date
+            </button>
+          </div>
+
+          <div class="contact-field-group">
+            <span class="contact-field-label">Relationships</span>
+            <div id="relationship-rows"></div>
+            <button type="button" id="add-relationship-btn" class="secondary contact-add-row-btn">
+              <span class="material-symbols-outlined">add</span>
+              Add relationship
+            </button>
+          </div>
+
+          <div class="contact-field-group">
+            <span class="contact-field-label">Custom fields</span>
+            <div id="customfield-rows"></div>
+            <button type="button" id="add-customfield-btn" class="secondary contact-add-row-btn">
+              <span class="material-symbols-outlined">add</span>
+              Add field
+            </button>
+          </div>
+
+          <div class="contact-field-group">
+            <div class="notes-header">
+              <span class="contact-field-label">Notes (Markdown: **bold**, *italic*, `code`, [link](url), - list)</span>
+              <button type="button" class="secondary contact-notes-preview-btn" id="notes-preview-toggle">Preview</button>
+            </div>
+            <textarea id="modal-notes" rows="4"></textarea>
+            <div class="contact-notes-preview" id="notes-preview" hidden></div>
+          </div>
+
+          <label class="modal-checkbox">
+            <input type="checkbox" id="modal-favorite-input" />
+            Mark as favorite
+          </label>
+
+          <p class="modal-error" id="modal-error" hidden></p>
+          <div class="modal-actions">
+            <button type="button" id="modal-cancel-btn" class="secondary">Cancel</button>
+            <button type="submit" id="modal-save-btn">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Manage groups -->
+    <div class="modal-backdrop" id="groups-modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="groups-modal-heading">
+        <h2 id="groups-modal-heading">Manage groups</h2>
+        <ul class="folders-manage-list" id="groups-manage-list"></ul>
+        <p class="folders-manage-empty" id="groups-manage-empty" hidden>No groups yet.</p>
+
+        <form id="group-form">
+          <label>
+            Name
+            <input type="text" id="group-name-input" required />
+          </label>
+          <label>
+            Type
+            <select id="group-type-input">
+              <option value="manual">Manual — drag contacts onto it</option>
+              <option value="smart">Smart — matches contacts automatically</option>
+            </select>
+          </label>
+
+          <div id="smart-rules-section" hidden>
+            <span class="contact-field-label">Must match all of:</span>
+            <div id="smart-rule-rows"></div>
+            <button type="button" id="add-smart-rule-btn" class="secondary contact-add-row-btn">
+              <span class="material-symbols-outlined">add</span>
+              Add rule
+            </button>
+          </div>
+
+          <p class="modal-error" id="group-form-error" hidden></p>
+          <div class="modal-actions">
+            <button type="button" id="group-form-cancel-btn" class="secondary" hidden>Cancel edit</button>
+            <button type="submit" id="group-form-save-btn">Add group</button>
+          </div>
+        </form>
+
+        <div class="modal-actions">
+          <button type="button" id="groups-modal-close-btn" class="secondary">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="duplicates-modal">
+      <div class="modal duplicates-modal" role="dialog" aria-modal="true" aria-labelledby="duplicates-modal-heading">
+        <h2 id="duplicates-modal-heading">Possible duplicates</h2>
+        <p class="settings-hint">Grouped by matching name, email, or phone number. Pick which one to keep, then merge — everything else is combined into it.</p>
+        <div id="duplicates-list"></div>
+        <p class="folders-manage-empty" id="duplicates-empty" hidden>No duplicates found.</p>
+        <div class="modal-actions">
+          <button type="button" id="duplicates-modal-close-btn" class="secondary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="ui.js"></script>
+  <script src="auth.js" data-next="contacts.js"></script>
+</body>
+</html>

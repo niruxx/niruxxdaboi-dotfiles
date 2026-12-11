@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — SyncMark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="workspace.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div id="app-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand" href="index.html">
+          <span class="material-symbols-outlined brand-icon">bookmarks</span>
+          <h1>SyncMark</h1>
+        </a>
+        <nav class="nav">
+          <a href="index.html" data-feature="bookmarks">Bookmarks</a>
+          <a href="contacts.html" data-feature="contacts">Contacts</a>
+          <a href="calendar.html" data-feature="calendar">Calendar</a>
+          <a href="files.html" data-feature="files">Files</a>
+          <a href="passwords.html" data-feature="passwords">Passwords</a>
+          <a href="settings.html" class="active">Settings</a>
+        </nav>
+      </div>
+
+      <div class="topbar-search">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input type="search" id="search-input" placeholder="Search settings…" />
+      </div>
+
+      <div class="topbar-actions">
+        <div class="account-menu">
+          <button type="button" class="account-btn" id="account-menu-trigger" aria-haspopup="true" aria-expanded="false">
+            <span class="account-icon material-symbols-outlined">person</span>
+            <span id="account-username">Account</span>
+            <span class="material-symbols-outlined account-caret">expand_more</span>
+          </button>
+          <div class="account-dropdown" id="account-dropdown">
+            <a href="settings.html?tab=account" class="account-dropdown-item">
+              <span class="material-symbols-outlined">manage_accounts</span>
+              Account settings
+            </a>
+            <button type="button" class="account-dropdown-item danger" id="account-sign-out-btn">
+              <span class="material-symbols-outlined">logout</span>
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main class="content settings-page">
+        <div class="settings-tabs" role="tablist">
+          <button type="button" class="settings-tab" data-tab="account" role="tab" aria-selected="false">Account</button>
+          <button type="button" class="settings-tab active" data-tab="general" role="tab" aria-selected="true">General</button>
+          <button type="button" class="settings-tab" data-tab="bookmarks" role="tab" aria-selected="false">Bookmarks</button>
+          <button type="button" class="settings-tab" data-tab="files" role="tab" aria-selected="false">Files</button>
+          <button type="button" class="settings-tab" data-tab="passwords" role="tab" aria-selected="false">Passwords</button>
+          <button type="button" class="settings-tab" data-tab="contacts" role="tab" aria-selected="false">Contacts</button>
+          <button type="button" class="settings-tab" data-tab="calendar" role="tab" aria-selected="false">Calendar</button>
+        </div>
+        <p class="empty-state" id="settings-search-empty" hidden>No settings found for that search.</p>
+
+        <div class="settings-tab-panel" data-tab-panel="account" hidden>
+        <section class="settings-section">
+          <h2>Profile picture</h2>
+          <p class="settings-hint">Shown next to your name in the top bar. PNG, JPEG, GIF, or WebP — up to 2&nbsp;MB.</p>
+          <div class="avatar-editor">
+            <div class="avatar-preview" id="avatar-preview">
+              <span class="material-symbols-outlined">person</span>
+            </div>
+            <div class="avatar-actions">
+              <label class="button secondary" for="avatar-file">Upload picture</label>
+              <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+              <button type="button" id="avatar-remove-btn" class="secondary" hidden>Remove</button>
+            </div>
+          </div>
+          <p class="modal-error" id="avatar-error" hidden></p>
+        </section>
+
+        <section class="settings-section">
+          <h2>Change username</h2>
+          <form id="username-form" class="account-form">
+            <label>
+              New username
+              <input type="text" id="new-username-input" required autocomplete="username" />
+            </label>
+            <label>
+              Current password
+              <input type="password" id="username-current-password" required autocomplete="current-password" />
+            </label>
+            <p class="modal-error" id="username-error" hidden></p>
+            <button type="submit" class="button">Save username</button>
+          </form>
+        </section>
+
+        <section class="settings-section">
+          <h2>Change password</h2>
+          <form id="password-form" class="account-form">
+            <label>
+              Current password
+              <input type="password" id="password-current-input" required autocomplete="current-password" />
+            </label>
+            <label>
+              New password
+              <input type="password" id="password-new-input" required minlength="8" autocomplete="new-password" />
+            </label>
+            <label>
+              Confirm new password
+              <input type="password" id="password-confirm-input" required autocomplete="new-password" />
+            </label>
+            <p class="modal-error" id="password-error" hidden></p>
+            <button type="submit" class="button">Save password</button>
+          </form>
+          <div class="danger-bar">
+            <span class="material-symbols-outlined">warning</span>
+            Once saved, you'll need this new password to sign in — make sure you'll remember it.
+          </div>
+        </section>
+        </div>
+
+        <div class="settings-tab-panel" data-tab-panel="general">
+        <section class="settings-section">
+          <h2>How to use SyncMark</h2>
+          <p class="settings-hint">A quick tour, plus step-by-step setup for syncing your contacts and calendar to a phone or computer.</p>
+
+          <h3 class="howto-subhead">Using the app</h3>
+          <ol class="howto-steps">
+            <li><strong>Getting around</strong> — switch apps from the rail on the far left; each app puts its main action (Add bookmark, Add contact, New…) at the top of its sidebar, and less-used actions like import, export, and sharing in the ⋮ menu at the top right of the page. The ☰ button hides or shows the sidebar.</li>
+            <li><strong>Bookmarks</strong> — add one manually with "Add bookmark", organize them into folders from the sidebar, drag to reorder or move between folders, and search or sort from the toolbar. Import an existing browser export from Settings → Import bookmarks, below.</li>
+            <li><strong>Contacts</strong> — works the same way for people: add, edit, delete, and star favorites. Use the checkboxes to multi-select several contacts for a bulk action (favorite, export, or delete), and import/export <code>.vcf</code> or <code>.csv</code> files from the ⋮ menu or Settings.</li>
+            <li><strong>Calendar</strong> — shows a month view. Click a date to open that day's events in the side panel (the calendar shrinks to make room); right-click a date or an event for a quick Add/Edit/Remove menu without opening the full editor.</li>
+            <li><strong>Account</strong> — click your profile picture (top right) to reach account settings or sign out from anywhere.</li>
+            <li><strong>Settings</strong> (this page, also the ⚙ icon at the top right) — theme, session length, import/export for all three tabs, sync setup, and library stats.</li>
+          </ol>
+
+          <h3 class="howto-subhead">Setting up sync on your devices</h3>
+          <p class="settings-hint">Contacts and Calendar both sync over the same CardDAV/CalDAV server address (shown further down this page, under Contacts sync) using your regular SyncMark username and password — no separate sync password to manage. Expand your device below.</p>
+
+          <details class="howto-details">
+            <summary>iOS (iPhone / iPad)</summary>
+            <ol>
+              <li>Open the <strong>Settings</strong> app on your device.</li>
+              <li>For contacts: <strong>Contacts → Accounts → Add Account → Other → Add CardDAV Account.</strong> For calendar: <strong>Calendar → Accounts → Add Account → Other → Add CalDAV Account.</strong></li>
+              <li><strong>Server:</strong> paste the address from "Server address" below (e.g. <code>https://your-server/dav/</code>).</li>
+              <li><strong>Username / Password:</strong> your SyncMark login.</li>
+              <li>Tap Next, then Save — iOS verifies the account and starts syncing (give it a few seconds the first time).</li>
+            </ol>
+          </details>
+
+          <details class="howto-details">
+            <summary>Android</summary>
+            <ol>
+              <li>Install <a href="https://www.davx5.com/" target="_blank" rel="noopener">DAVx5</a> (F-Droid or Play Store) — stock Android has no built-in CardDAV/CalDAV setup.</li>
+              <li>Open DAVx5 → tap <strong>+</strong> → <strong>Login with URL and username</strong>.</li>
+              <li><strong>Base URL:</strong> the server address below. <strong>Username / password:</strong> your SyncMark login.</li>
+              <li>DAVx5 discovers both the address book and calendar automatically — enable the ones you want to sync.</li>
+              <li>In Android's own Settings → Accounts, confirm contact and calendar sync are turned on for the DAVx5 account, and that your Contacts/Calendar apps are set to display it.</li>
+            </ol>
+          </details>
+
+          <details class="howto-details">
+            <summary>Linux</summary>
+            <ol>
+              <li><strong>GNOME:</strong> Settings → Online Accounts → Add Account → CardDAV / CalDAV, then enter the server address and your SyncMark login. GNOME Contacts, GNOME Calendar, and Evolution pick it up automatically.</li>
+              <li><strong>KDE:</strong> System Settings → Online Accounts (or add a CardDAV/CalDAV resource directly from Kontact/KAddressBook/KOrganizer's account settings) with the same address and login.</li>
+              <li><strong>Any distro, via Thunderbird:</strong> Address Book → File → New → CardDAV Address Book; Calendar → New Calendar → On the Network → format CalDAV. Same server address and login either way.</li>
+            </ol>
+          </details>
+
+          <details class="howto-details">
+            <summary>Windows</summary>
+            <ol>
+              <li>Windows' built-in Mail/Calendar/People apps only support Exchange, Google, iCloud, and Outlook.com accounts — not a generic CardDAV/CalDAV server — so they can't point at SyncMark directly.</li>
+              <li>Install <a href="https://www.thunderbird.net/" target="_blank" rel="noopener">Thunderbird</a> instead: Address Book → File → New → CardDAV Address Book; Calendar → New Calendar → On the Network → format CalDAV.</li>
+              <li>Server address and login: same as below.</li>
+              <li>Or skip sync entirely and just use the Contacts/Calendar tabs in the browser — nothing extra needed for single-device use.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="settings-section">
+          <h2>Features</h2>
+          <p class="settings-hint">Turn tabs on or off — a disabled feature's nav link is hidden here and its API and sync (CardDAV/CalDAV) routes stop responding too, not just its page. At least one must stay on.</p>
+          <div class="feature-toggle-group">
+            <button type="button" class="feature-toggle-btn" id="feature-bookmarks-toggle" aria-pressed="false">
+              <span class="material-symbols-outlined">bookmark</span>
+              Bookmarks
+            </button>
+            <button type="button" class="feature-toggle-btn" id="feature-contacts-toggle" aria-pressed="false">
+              <span class="material-symbols-outlined">contacts</span>
+              Contacts (+ CardDAV sync)
+            </button>
+            <button type="button" class="feature-toggle-btn" id="feature-calendar-toggle" aria-pressed="false">
+              <span class="material-symbols-outlined">calendar_month</span>
+              Calendar (+ CalDAV sync)
+            </button>
+            <button type="button" class="feature-toggle-btn" id="feature-files-toggle" aria-pressed="false">
+              <span class="material-symbols-outlined">folder</span>
+              Files (browse/upload files on this server)
+            </button>
+            <button type="button" class="feature-toggle-btn" id="feature-passwords-toggle" aria-pressed="false">
+              <span class="material-symbols-outlined">key</span>
+              Passwords (personal password manager)
+            </button>
+          </div>
+          <p class="modal-error" id="feature-error" hidden></p>
+        </section>
+
+        <section class="settings-section">
+          <h2>Appearance</h2>
+          <div class="settings-row">
+            <label for="theme-select">Theme</label>
+            <select id="theme-select">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+          <div>
+            <span class="contact-field-label">Color scheme</span>
+            <div class="scheme-picker" id="settings-scheme-picker">
+              <button type="button" class="scheme-swatch" data-scheme="blue" aria-pressed="false">
+                <span class="scheme-swatch-dot" style="background:#0b57d0"></span>
+                Blue
+              </button>
+              <button type="button" class="scheme-swatch" data-scheme="green" aria-pressed="false">
+                <span class="scheme-swatch-dot" style="background:#146c2e"></span>
+                Green
+              </button>
+              <button type="button" class="scheme-swatch" data-scheme="purple" aria-pressed="false">
+                <span class="scheme-swatch-dot" style="background:#6750a4"></span>
+                Purple
+              </button>
+              <button type="button" class="scheme-swatch" data-scheme="orange" aria-pressed="false">
+                <span class="scheme-swatch-dot" style="background:#8b5000"></span>
+                Orange
+              </button>
+              <button type="button" class="scheme-swatch" data-scheme="rose" aria-pressed="false">
+                <span class="scheme-swatch-dot" style="background:#984061"></span>
+                Rose
+              </button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <label for="default-view-select">Default view</label>
+            <select id="default-view-select">
+              <option value="list">List</option>
+              <option value="grid">Grid</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Session</h2>
+          <div class="settings-row">
+            <label for="session-duration-select">Stay signed in for</label>
+            <select id="session-duration-select">
+              <option value="5m">5 minutes</option>
+              <option value="hourly">1 hour</option>
+              <option value="monthly">30 days</option>
+              <option value="permanent">Permanently (never ask again)</option>
+            </select>
+          </div>
+          <p class="settings-hint">Applies the next time you sign in.</p>
+          <div class="settings-row">
+            <div>
+              <p class="settings-hint">Lock SyncMark now — you'll need your username and password to get back in.</p>
+            </div>
+            <button id="sign-out-btn" class="secondary">Sign out</button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Danger zone</h2>
+          <div class="settings-row">
+            <div>
+              <p class="settings-hint">Permanently remove every bookmark from this SyncMark instance. This cannot be undone.</p>
+            </div>
+            <button id="clear-all-btn" class="danger">Clear all bookmarks</button>
+          </div>
+          <div class="settings-row">
+            <div>
+              <p class="settings-hint">Delete your account and everything in it — all bookmarks, folders, and settings. You'll be returned to the initial setup screen. This cannot be undone.</p>
+            </div>
+            <button id="delete-account-btn" class="danger">Delete account</button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>About</h2>
+          <p class="settings-hint">SyncMark is a self-hosted personal server: bookmarks, contacts, a calendar, and a file manager, each optional and toggle-able above.</p>
+          <p class="settings-hint">Keyboard shortcuts (on the Bookmarks page): <code>/</code> to search, <code>n</code> to add a bookmark, <code>Esc</code> to close dialogs.</p>
+        </section>
+        </div>
+
+        <div class="settings-tab-panel" data-tab-panel="bookmarks" hidden>
+        <section class="settings-section">
+          <h2>Import bookmarks</h2>
+          <p class="settings-hint">
+            Import from a browser export (Chrome, Firefox, Safari, Edge — HTML or JSON) or from Pocket, Omnivore,
+            Tab Session Manager, Instapaper, Readwise Reader, Matter, Linkwarden, mymind, Karakeep, or OneTab. The
+            file format is detected automatically — just choose whatever the export gave you (HTML, JSON, CSV, or
+            OneTab's plain text). Folder/tag structure is preserved where the source format has one.
+          </p>
+          <p class="settings-hint">If a service exports a <code>.zip</code> (e.g. Pocket's newer export), extract it first and upload the CSV or HTML file inside.</p>
+          <div class="settings-row">
+            <label class="button secondary" for="import-file">Choose file to import</label>
+            <input type="file" id="import-file" accept=".html,.htm,.json,.csv,.txt" hidden />
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Export bookmarks</h2>
+          <p class="settings-hint">Download every bookmark as a browser-importable HTML file, or as JSON for backup/portability.</p>
+          <div class="export-actions">
+            <a class="button secondary" href="/api/export?format=html" download>Export HTML</a>
+            <a class="button secondary" href="/api/export?format=json" download>Export JSON</a>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Library</h2>
+          <div class="settings-stats">
+            <div class="stat-tile">
+              <span class="stat-value" id="stat-total">–</span>
+              <span class="stat-label">Bookmarks</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-value" id="stat-folders">–</span>
+              <span class="stat-label">Folders</span>
+            </div>
+          </div>
+        </section>
+        </div>
+
+        <div class="settings-tab-panel" data-tab-panel="files" hidden>
+        <section class="settings-section">
+          <h2>File locations</h2>
+          <p class="settings-hint">Each location is a named, strictly sandboxed folder on this server — the Files tab can browse, upload to, and delete within it, but never outside it. Removing a location here only un-registers it; nothing on disk is touched.</p>
+          <ul class="folders-manage-list" id="locations-manage-list"></ul>
+          <p class="folders-manage-empty" id="locations-empty-hint" hidden>No locations configured yet.</p>
+          <form id="new-location-form" class="new-location-form">
+            <input type="text" id="new-location-name" placeholder="Name (e.g. Documents)" required />
+            <input type="text" id="new-location-path" placeholder="Absolute server path" required />
+            <button type="button" id="browse-server-btn" class="secondary">
+              <span class="material-symbols-outlined">folder_open</span>
+              Browse…
+            </button>
+            <button type="submit">Add</button>
+          </form>
+          <p class="modal-error" id="location-error" hidden></p>
+        </section>
+
+        <section class="settings-section">
+          <h2>Library</h2>
+          <div class="settings-stats">
+            <div class="stat-tile">
+              <span class="stat-value" id="stat-locations">–</span>
+              <span class="stat-label">Locations</span>
+            </div>
+          </div>
+        </section>
+        </div>
+
+        <div class="settings-tab-panel" data-tab-panel="passwords" hidden>
+        <section class="settings-section">
+          <h2>Import / export</h2>
+          <p class="settings-hint">
+            Import a <code>.csv</code> export from Chrome, Edge, Brave, Opera, Firefox, Safari, Bitwarden, LastPass,
+            Proton Pass, or Dashlane — the file's columns are detected automatically. Export downloads every saved password as
+            plain-text CSV, so store or delete the downloaded file carefully.
+          </p>
+          <div class="settings-row">
+            <label class="button secondary" for="import-passwords-file-settings">Choose file to import</label>
+            <input type="file" id="import-passwords-file-settings" accept=".csv" hidden />
+          </div>
+          <div class="export-actions">
+            <a class="button secondary" href="/api/passwords/export" download>Export .csv</a>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Library</h2>
+          <div class="settings-stats">
+            <div class="stat-tile">
+              <span class="stat-value" id="stat-passwords">–</span>
+              <span class="stat-label">Passwords</span>
+            </div>
+          </div>
+        </section>
+        </div>
+
+        <div class="settings-tab-panel" data-tab-panel="contacts" hidden>
+        <section class="settings-section">
+          <h2>Import / export</h2>
+          <p class="settings-hint">Import contacts from a <code>.vcf</code> (vCard) or <code>.csv</code> file, or export every contact as either for backup/portability.</p>
+          <div class="settings-row">
+            <label class="button secondary" for="import-contacts-file-settings">Choose file to import</label>
+            <input type="file" id="import-contacts-file-settings" accept=".vcf,.csv" hidden />
+          </div>
+          <div class="export-actions">
+            <a class="button secondary" href="/api/contacts/export" download>Export .vcf</a>
+            <a class="button secondary" href="/api/contacts/export?format=csv" download>Export .csv</a>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Contacts sync (CardDAV)</h2>
+          <p class="settings-hint">
+            Point your phone's Contacts app at this address to sync SyncMark contacts in both directions — add, edit,
+            or delete a contact on your phone and it shows up here, and vice versa. Sign in with your regular
+            SyncMark username and password.
+          </p>
+          <div class="settings-row">
+            <label for="dav-url-input">Server address</label>
+            <input type="text" id="dav-url-input" class="settings-copy-field" readonly />
+          </div>
+          <p class="settings-hint">
+            <strong>iOS:</strong> Settings → Contacts → Accounts → Add Account → Other → Add CardDAV Account —
+            paste the address above as the server, and your SyncMark username/password.<br />
+            <strong>Android:</strong> stock Android has no built-in CardDAV setup — install the free
+            <a href="https://www.davx5.com/" target="_blank" rel="noopener">DAVx5</a> app, add an account with the
+            address above, then enable contact sync for it in your phone's Accounts settings.
+          </p>
+        </section>
+
+        <section class="settings-section">
+          <h2>Library</h2>
+          <div class="settings-stats">
+            <div class="stat-tile">
+              <span class="stat-value" id="stat-contacts">–</span>
+              <span class="stat-label">Contacts</span>
+            </div>
+          </div>
+        </section>
+        </div>
+
+        <div class="settings-tab-panel" data-tab-panel="calendar" hidden>
+        <section class="settings-section">
+          <h2>Import / export</h2>
+          <p class="settings-hint">Import events from an <code>.ics</code> (iCalendar) file, or export the whole calendar as one for backup/portability.</p>
+          <div class="settings-row">
+            <label class="button secondary" for="import-events-file">Import .ics file</label>
+            <input type="file" id="import-events-file" accept=".ics" hidden />
+          </div>
+          <div class="export-actions">
+            <a class="button secondary" href="/api/events/export" download>Export all events</a>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Calendar sync (CalDAV)</h2>
+          <p class="settings-hint">
+            Uses the <strong>same server address as Contacts sync</strong> — one address and one login drive
+            both. Point your phone's Calendar app at it to sync SyncMark events in both directions.
+          </p>
+          <p class="settings-hint">
+            <strong>iOS:</strong> Settings → Calendar → Accounts → Add Account → Other → Add CalDAV Account — same
+            server address and SyncMark username/password as Contacts sync.<br />
+            <strong>Android:</strong> the same <a href="https://www.davx5.com/" target="_blank" rel="noopener">DAVx5</a>
+            account used for contacts also handles calendar sync — enable it in your phone's Accounts settings.
+          </p>
+        </section>
+
+        <section class="settings-section">
+          <h2>Library</h2>
+          <div class="settings-stats">
+            <div class="stat-tile">
+              <span class="stat-value" id="stat-events">–</span>
+              <span class="stat-label">Events</span>
+            </div>
+          </div>
+        </section>
+        </div>
+
+        <p class="settings-signature">- niruxxdaboi -</p>
+        <p class="settings-version">Version 1.2.0</p>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="delete-account-modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-heading">
+        <h2 id="delete-account-heading">Delete account</h2>
+        <p class="settings-hint">This permanently deletes your account and everything in it — bookmarks, contacts, events, passwords, and file locations. Enter your password to confirm.</p>
+        <form id="delete-account-form">
+          <label>
+            Password
+            <input type="password" id="delete-account-password" required autocomplete="current-password" />
+          </label>
+          <p class="modal-error" id="delete-account-error" hidden></p>
+          <div class="modal-actions">
+            <button type="button" id="delete-account-cancel" class="secondary">Cancel</button>
+            <button type="submit" id="delete-account-confirm" class="danger">Delete everything</button>
+          </div>
+          <div class="danger-bar">
+            <span class="material-symbols-outlined">warning</span>
+            This is permanent — your account and everything in it will be gone for good.
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="browse-server-modal">
+      <div class="modal browse-server-modal" role="dialog" aria-modal="true" aria-labelledby="browse-server-heading">
+        <h2 id="browse-server-heading">Choose a folder on the server</h2>
+        <p class="browse-server-path" id="browse-server-current-path"></p>
+        <ul class="browse-server-list" id="browse-server-list"></ul>
+        <p class="modal-error" id="browse-server-error" hidden></p>
+        <div class="modal-actions">
+          <button type="button" id="browse-server-up-btn" class="secondary">
+            <span class="material-symbols-outlined">arrow_upward</span>
+            Up
+          </button>
+          <button type="button" id="browse-server-cancel-btn" class="secondary">Cancel</button>
+          <button type="button" id="browse-server-select-btn">Select this folder</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="ui.js"></script>
+  <script src="auth.js" data-next="settings.js"></script>
+</body>
+</html>

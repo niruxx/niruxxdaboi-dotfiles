@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Files — SyncMark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="files-sync.css" />
+  <link rel="stylesheet" href="workspace.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div id="app-shell" hidden data-page-feature="files">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand" href="index.html">
+          <span class="material-symbols-outlined brand-icon">bookmarks</span>
+          <h1>SyncMark</h1>
+        </a>
+        <nav class="nav">
+          <a href="index.html" data-feature="bookmarks">Bookmarks</a>
+          <a href="contacts.html" data-feature="contacts">Contacts</a>
+          <a href="calendar.html" data-feature="calendar">Calendar</a>
+          <a href="files.html" data-feature="files" class="active">Files</a>
+          <a href="passwords.html" data-feature="passwords">Passwords</a>
+          <a href="settings.html">Settings</a>
+        </nav>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="new-folder-btn" class="secondary">
+          <span class="material-symbols-outlined">create_new_folder</span>
+          New folder
+        </button>
+        <label class="button" for="upload-input">
+          <span class="material-symbols-outlined">upload</span>
+          Upload
+        </label>
+        <input type="file" id="upload-input" multiple hidden />
+        <div class="account-menu">
+          <button type="button" class="account-btn" id="account-menu-trigger" aria-haspopup="true" aria-expanded="false">
+            <span class="account-icon material-symbols-outlined">person</span>
+            <span id="account-username">Account</span>
+            <span class="material-symbols-outlined account-caret">expand_more</span>
+          </button>
+          <div class="account-dropdown" id="account-dropdown">
+            <a href="settings.html?tab=account" class="account-dropdown-item">
+              <span class="material-symbols-outlined">manage_accounts</span>
+              Account settings
+            </a>
+            <button type="button" class="account-dropdown-item danger" id="account-sign-out-btn">
+              <span class="material-symbols-outlined">logout</span>
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>Locations</h2>
+        </div>
+        <ul id="location-list"></ul>
+        <p id="no-locations-hint" class="empty-state files-empty-state" hidden>
+          No locations configured yet — add one in <a href="settings.html">Settings → Files</a>.
+        </p>
+      </aside>
+
+      <main class="content">
+        <div class="toolbar">
+          <nav class="breadcrumb" id="breadcrumb" aria-label="Current folder"></nav>
+          <button type="button" id="trash-empty-btn" class="danger" hidden>Empty trash</button>
+          <span id="result-count"></span>
+          <div class="file-view-controls">
+            <div class="view-toggle file-size-toggle" id="file-size-toggle" role="group" aria-label="Icon size" hidden>
+              <button type="button" class="view-btn" data-icon-size="small" title="Small icons" aria-label="Small icons">
+                <span class="material-symbols-outlined" aria-hidden="true">apps</span>
+              </button>
+              <button type="button" class="view-btn" data-icon-size="medium" title="Medium icons" aria-label="Medium icons">
+                <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
+              </button>
+              <button type="button" class="view-btn" data-icon-size="large" title="Large icons" aria-label="Large icons">
+                <span class="material-symbols-outlined" aria-hidden="true">photo_library</span>
+              </button>
+            </div>
+            <div class="view-toggle" role="group" aria-label="View mode">
+              <button type="button" class="view-btn" data-file-view="list" title="List view" aria-label="List view">
+                <span class="material-symbols-outlined" aria-hidden="true">view_list</span>
+              </button>
+              <button type="button" class="view-btn" data-file-view="icons" title="Icon view" aria-label="Icon view">
+                <span class="material-symbols-outlined" aria-hidden="true">grid_on</span>
+              </button>
+            </div>
+          </div>
+          <button type="button" id="file-sync-btn" class="secondary" data-overflow><span class="material-symbols-outlined" aria-hidden="true">sync</span>Sync devices</button>
+        </div>
+        <div id="file-bulk-bar" class="toolbar file-selection-bar" role="toolbar" hidden aria-label="Selected file actions">
+          <button type="button" class="icon-btn" id="file-clear-selected" title="Clear selection (Esc)" aria-label="Clear selection">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+          <span id="file-selected-count" role="status"></span>
+          <span class="file-selection-actions">
+            <button type="button" class="secondary" id="file-open-selected" data-single><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>Open</button>
+            <button type="button" class="secondary" id="file-download-selected" data-single><span class="material-symbols-outlined" aria-hidden="true">download</span>Download</button>
+            <button type="button" class="secondary" id="file-rename-selected" data-single title="Rename (F2)"><span class="material-symbols-outlined" aria-hidden="true">drive_file_rename_outline</span>Rename</button>
+            <button type="button" class="secondary" id="file-copy-selected"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copy to…</button>
+            <button type="button" class="secondary" id="file-move-selected"><span class="material-symbols-outlined" aria-hidden="true">drive_file_move</span>Move to…</button>
+            <button type="button" class="secondary file-trash-btn" id="file-trash-selected" title="Move to trash (Delete)"><span class="material-symbols-outlined" aria-hidden="true">delete</span>Trash</button>
+            <button type="button" class="secondary" id="file-select-all" title="Select all (Ctrl+A)"><span class="material-symbols-outlined" aria-hidden="true">select_all</span>Select all</button>
+            <button type="button" class="icon-btn" id="file-more-selected" title="More actions" aria-label="More actions for selection">
+              <span class="material-symbols-outlined" aria-hidden="true">more_vert</span>
+            </button>
+          </span>
+        </div>
+        <p id="file-upload-status" role="status" hidden></p>
+        <button type="button" id="file-upload-cancel" class="secondary" hidden>Pause upload</button>
+
+        <p class="settings-hint" id="trash-hint" hidden>
+          Deleted items stay here until you restore or permanently delete them — nothing is purged automatically.
+        </p>
+
+        <table class="file-table" id="file-list" hidden>
+          <thead>
+            <tr>
+              <th class="col-select"><span class="visually-hidden">Select</span></th>
+              <th class="col-name">Name</th>
+              <th class="col-size">Size</th>
+              <th class="col-modified" id="modified-header">Modified</th>
+              <th class="col-actions"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="file-rows"></tbody>
+        </table>
+
+        <div class="file-grid" id="file-grid" data-icon-size="medium" hidden></div>
+
+        <p id="empty-state" class="empty-state" hidden>This folder is empty.</p>
+        <p id="select-location-state" class="empty-state">Choose a location from the sidebar to start browsing.</p>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="mkdir-modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mkdir-heading">
+        <h2 id="mkdir-heading">New folder</h2>
+        <form id="mkdir-form">
+          <label>
+            Folder name
+            <input type="text" id="mkdir-name-input" required autofocus />
+          </label>
+          <p class="modal-error" id="mkdir-error" hidden></p>
+          <div class="modal-actions">
+            <button type="button" id="mkdir-cancel-btn" class="secondary">Cancel</button>
+            <button type="submit">Create</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="rename-modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rename-heading">
+        <h2 id="rename-heading">Rename</h2>
+        <form id="rename-form">
+          <label>
+            New name
+            <input type="text" id="rename-name-input" required autofocus />
+          </label>
+          <p class="modal-error" id="rename-error" hidden></p>
+          <div class="modal-actions">
+            <button type="button" id="rename-cancel-btn" class="secondary">Cancel</button>
+            <button type="submit">Rename</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="preview-modal">
+      <div class="modal preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-heading">
+        <h2 id="preview-heading" class="preview-heading"></h2>
+        <div class="preview-media" id="preview-media"></div>
+        <div class="modal-actions">
+          <button type="button" id="preview-close-btn" class="secondary">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="text-editor-modal">
+      <div class="modal text-editor-modal" role="dialog" aria-modal="true" aria-labelledby="text-editor-heading">
+        <h2 id="text-editor-heading" class="text-editor-heading"></h2>
+        <textarea id="text-editor-textarea" class="text-editor-textarea" spellcheck="false"></textarea>
+        <p class="modal-error" id="text-editor-error" hidden></p>
+        <div class="modal-actions">
+          <button type="button" id="text-editor-cancel-btn" class="secondary">Cancel</button>
+          <button type="button" id="text-editor-save-btn">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="permissions-modal">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="permissions-heading">
+        <h2 id="permissions-heading">Permissions</h2>
+        <p class="settings-hint" id="permissions-name"></p>
+
+        <div id="permissions-posix">
+          <table class="permissions-grid">
+            <thead>
+              <tr><th></th><th>Read</th><th>Write</th><th>Execute</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Owner</td>
+                <td><input type="checkbox" data-perm="owner-r" /></td>
+                <td><input type="checkbox" data-perm="owner-w" /></td>
+                <td><input type="checkbox" data-perm="owner-x" /></td>
+              </tr>
+              <tr>
+                <td>Group</td>
+                <td><input type="checkbox" data-perm="group-r" /></td>
+                <td><input type="checkbox" data-perm="group-w" /></td>
+                <td><input type="checkbox" data-perm="group-x" /></td>
+              </tr>
+              <tr>
+                <td>Other</td>
+                <td><input type="checkbox" data-perm="other-r" /></td>
+                <td><input type="checkbox" data-perm="other-w" /></td>
+                <td><input type="checkbox" data-perm="other-x" /></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="settings-hint">Octal: <code id="permissions-octal">644</code></p>
+        </div>
+
+        <div id="permissions-windows" hidden>
+          <label class="modal-checkbox">
+            <input type="checkbox" id="permissions-readonly-input" />
+            Read-only
+          </label>
+          <p class="settings-hint">Windows doesn't have Linux-style per-owner/group/other permission bits — this toggles the file's read-only attribute.</p>
+        </div>
+
+        <p class="settings-hint">Applies to this item only, not its contents.</p>
+        <p class="modal-error" id="permissions-error" hidden></p>
+        <div class="modal-actions">
+          <button type="button" id="permissions-cancel-btn" class="secondary">Cancel</button>
+          <button type="button" id="permissions-save-btn">Save</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="modal-backdrop" id="file-transfer-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="file-transfer-heading">
+      <h2 id="file-transfer-heading">Move files</h2>
+      <form id="file-transfer-form">
+        <label>Destination location<select id="file-transfer-location" required></select></label>
+        <label>Destination folder<input id="file-transfer-path" value="." required placeholder="e.g. Documents/Projects" /></label>
+        <p class="settings-hint">Enter an existing folder relative to the selected location. Existing files are never replaced.</p>
+        <p id="file-transfer-error" class="modal-error" hidden></p>
+        <div class="modal-actions"><button type="button" class="secondary" data-close-file-modal>Cancel</button><button type="submit">Continue</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="file-versions-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="file-versions-heading">
+      <h2 id="file-versions-heading">Version history</h2>
+      <p class="settings-hint">Earlier contents are saved before overwrites through SyncMark. Changes made directly on the server are not tracked. History belongs to the file path.</p>
+      <div id="file-versions-list"></div>
+      <div class="modal-actions"><button type="button" class="secondary" data-close-file-modal>Close</button></div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="file-sync-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="file-sync-heading">
+      <h2 id="file-sync-heading">Sync your devices</h2>
+      <label>WebDAV address<input id="file-sync-url" readonly /></label>
+      <p>Connect using your SyncMark username and password. Use HTTPS when connecting over a network.</p>
+      <p><strong>Desktop:</strong> choose WebDAV (vendor “other”) in rclone, then use bisync for a local offline folder. The repository includes <code>scripts/sync-files.js</code> for selective and scheduled sync with conflict copies.</p>
+      <p><strong>Mobile:</strong> use a WebDAV sync app with offline folders and camera-upload support. Configure the DCIM/camera folder as a one-way upload pair to a dedicated server folder; enable background access in your device settings.</p>
+      <p class="settings-hint">Sync and background uploads run in your chosen client. This browser page does not run a background mobile service. WebDAV supports conditional writes, but does not provide DAV locks or Nextcloud-specific client APIs.</p>
+      <div class="modal-actions"><button type="button" class="secondary" data-close-file-modal>Close</button><button type="button" id="file-sync-copy">Copy address</button></div>
+    </div>
+  </div>
+  <script src="ui.js"></script>
+  <script src="auth.js" data-next="files.js"></script>
+</body>
+</html>
